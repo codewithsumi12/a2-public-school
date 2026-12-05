@@ -1,0 +1,1 @@
+{"dependencies":{"next":"14.2.5","react":"18.3.1","react-dom":"18.3.1"},"devDependencies":{"@tailwindcss/postcss":"^4.0.0","tailwindcss":"^4.0.0"},"name":"a2-public-school","private":true,"scripts":{"build":"next build","dev":"next dev","lint":"next lint","start":"next start"},"version":"1.0.0"}
