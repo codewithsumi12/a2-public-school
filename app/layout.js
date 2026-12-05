@@ -1,0 +1,21 @@
+import "./globals.css";
+import Header from "../components/Header";
+import Footer from "../components/Footer";
+import { SCHOOL } from "../lib/data";
+
+export const metadata = {
+  title: SCHOOL.name + " - " + SCHOOL.city,
+  description: SCHOOL.tagline + ". Online admission, fees, attendance, results and notices for Nursery to Class 5.",
+};
+
+export default function RootLayout({ children }) {
+  return (
+    <html lang="en">
+      <body>
+        <Header />
+        <main className="mx-auto min-h-[70vh] max-w-6xl px-4 py-6">{children}</main>
+        <Footer />
+      </body>
+    </html>
+  );
+}

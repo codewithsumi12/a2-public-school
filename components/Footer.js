@@ -1,0 +1,35 @@
+import Link from "next/link";
+import { SCHOOL } from "../lib/data";
+
+export default function Footer() {
+  return (
+    <footer className="no-print mt-12 text-white" style={{ background: "linear-gradient(90deg,#0b2a4a,#0e7a4f)" }}>
+      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-3">
+        <div>
+          <p className="text-lg font-extrabold">{SCHOOL.name}</p>
+          <p className="mt-2 text-sm text-emerald-100">{SCHOOL.tagline}. Classes: Nursery to Class 5.</p>
+        </div>
+        <div>
+          <p className="font-bold">Quick Links</p>
+          <ul className="mt-2 space-y-1 text-sm text-emerald-100">
+            <li><Link href="/admission">Online Admission</Link></li>
+            <li><Link href="/fees">Fee Structure</Link></li>
+            <li><Link href="/notices">Notice Board</Link></li>
+            <li><Link href="/results">Report Card</Link></li>
+          </ul>
+        </div>
+        <div>
+          <p className="font-bold">Contact</p>
+          <p className="mt-2 text-sm text-emerald-100">
+            {SCHOOL.address}<br />
+            Phone / WhatsApp: {SCHOOL.phone}<br />
+            Email: {SCHOOL.email}
+          </p>
+        </div>
+      </div>
+      <div className="border-t border-white/20 py-3 text-center text-xs text-emerald-100">
+        © {SCHOOL.session} {SCHOOL.name}. All rights reserved.
+      </div>
+    </footer>
+  );
+}
