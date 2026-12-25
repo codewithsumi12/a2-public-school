@@ -354,7 +354,7 @@ function TeachersAdmin({ teachers, setTeachers }) {
         <form onSubmit={saveForm} className="mt-4 grid gap-3 rounded-xl border p-4 sm:grid-cols-3">
           <div><label className="label">Name</label><input className="input" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
           <div><label className="label">Subject</label><input className="input" value={form.subject} onChange={(e) => setForm({ ...form, subject: e.target.value })} /></div>
-          <div><label className="label">Class Incharge</label><select className="input" value={form.classIncharge} onChange={(e) => setForm({ ...form, classIncharge: e.target.value })}><option value="">None</option>{CLASSES.map((c) => <option key={c}>{c}</option>)}</select></div>
+          <div><label className="label">Class In-charge</label><select className="input" value={form.classIncharge} onChange={(e) => setForm({ ...form, classIncharge: e.target.value })}><option value="">None</option>{CLASSES.map((c) => <option key={c}>{c}</option>)}</select></div>
           <div><label className="label">Phone</label><input className="input" maxLength={10} value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value.replace(/\D/g, "") })} /></div>
           <div><label className="label">Monthly Salary (₹)</label><input className="input" type="number" value={form.salary} onChange={(e) => setForm({ ...form, salary: e.target.value })} /></div>
           <div className="flex items-end gap-2">
@@ -365,7 +365,7 @@ function TeachersAdmin({ teachers, setTeachers }) {
       )}
       <div className="mt-3 overflow-x-auto">
         <table className="w-full text-left text-sm">
-          <thead><tr className="border-b"><th className="py-2">Name</th><th>Subject</th><th>Incharge</th><th>Phone</th><th>Salary</th><th>Action</th></tr></thead>
+          <thead><tr className="border-b"><th className="py-2">Name</th><th>Subject</th><th>In-charge</th><th>Phone</th><th>Salary</th><th>Action</th></tr></thead>
           <tbody>
             {teachers.map((t) => (
               <tr key={t.id} className="border-b border-slate-100">

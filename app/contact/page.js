@@ -20,7 +20,7 @@ export default function ContactPage() {
       <div className="card">
         <h2 className="text-lg font-bold">How to Reach</h2>
         <p className="mt-3 text-slate-600">
-          The school is on Bailey Road near Raja Bazzar, easy to reach by auto, bus and school transport.
+          The school is on Bailey Road near Raja Bazaar, easy to reach by auto, bus and school transport.
           Bus routes and stops are listed for parents in the parent login under Transport.
         </p>
         <h2 className="mt-6 text-lg font-bold">For Admission</h2>

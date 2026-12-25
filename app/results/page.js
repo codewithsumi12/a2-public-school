@@ -51,7 +51,7 @@ export default function ResultsPage() {
         <div className="card mt-6" id="report-card">
           <div className="border-b pb-3 text-center">
             <p className="text-xl font-extrabold text-emerald-900">A 2 PUBLIC SCHOOL</p>
-            <p className="text-sm text-slate-500">Raja Bazzar, Bailey Road, Patna-800014 - Report Card</p>
+            <p className="text-sm text-slate-500">Raja Bazaar, Bailey Road, Patna-800014 - Report Card</p>
           </div>
           <div className="mt-4 grid grid-cols-2 gap-2 text-sm">
             <p><strong>Name:</strong> {card.student.name}</p>

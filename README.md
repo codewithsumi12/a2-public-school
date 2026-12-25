@@ -1,7 +1,7 @@
 # A 2 PUBLIC SCHOOL - School Website Automation System
 
 A complete school website + automation system for **A 2 PUBLIC SCHOOL**,
-Raja Bazzar, Bailey Road, Patna-800014, Bihar.
+Raja Bazaar, Bailey Road, Patna-800014, Bihar.
 Phone / WhatsApp: 6206919573 · Email: a2publicschoolpatna@gmail.com · Principal: Mr. Arvind Sir
 
 Classes: **Nursery, KG, Class 1 to Class 5 only.**
