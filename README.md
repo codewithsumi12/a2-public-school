@@ -2,7 +2,7 @@
 
 A complete school website + automation system for **A 2 PUBLIC SCHOOL**,
 Raja Bazzar, Bailey Road, Patna-800014, Bihar.
-Phone / WhatsApp: 7782863148 · Email: a2publicschoolpatna@gmail.com · Principal: Mr. Arvind Sir
+Phone / WhatsApp: 6206909573 · Email: a2publicschoolpatna@gmail.com · Principal: Mr. Arvind Sir
 
 Classes: **Nursery, KG, Class 1 to Class 5 only.**
 
