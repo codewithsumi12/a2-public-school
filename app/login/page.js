@@ -99,11 +99,15 @@ export default function LoginPage() {
     parentMode === "login" ? "Login" : parentMode === "set" ? "Set Your Password" : "Forgot Password";
 
   return (
-    <div className="card mx-auto max-w-md">
-      <h1 className="text-2xl font-extrabold text-emerald-900">Login</h1>
-      <div className="mt-4 grid grid-cols-3 gap-2">
+    <div className="card reveal mx-auto max-w-md sm:!p-8">
+      <div className="text-center">
+        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl text-xl font-extrabold ring-2 ring-amber-200" style={{ background: "linear-gradient(135deg,#e9b949,#d4a017)", color: "#231a00", fontFamily: "var(--font-display)" }}>A2</span>
+        <h1 className="section-title">Welcome Back</h1>
+        <p className="section-sub">Login to continue</p>
+      </div>
+      <div className="mt-6 grid grid-cols-3 gap-1.5 rounded-full bg-slate-100 p-1.5">
         {["parent", "teacher", "admin"].map((r) => (
-          <button key={r} onClick={() => setRole(r)} className={`rounded-full px-1 py-2.5 text-[13px] font-semibold capitalize sm:px-3 sm:text-sm ${role === r ? "bg-emerald-700 text-white" : "bg-slate-100"}`}>
+          <button key={r} onClick={() => setRole(r)} className={`rounded-full px-1 py-2.5 text-[13px] font-bold capitalize transition sm:px-3 sm:text-sm ${role === r ? "bg-gradient-to-r from-emerald-700 to-emerald-900 text-white shadow-md shadow-emerald-900/25" : "text-slate-600 hover:bg-white"}`}>
             {r}
           </button>
         ))}
@@ -112,7 +116,7 @@ export default function LoginPage() {
       {role === "parent" && parentMode !== "login" ? (
         <form onSubmit={otpSent ? setNewPassword : requestOtp} className="mt-5 space-y-4">
           <h2 className="text-lg font-bold text-emerald-900">{parentTitle}</h2>
-          <p className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">
+          <p className="rounded-xl bg-emerald-50 px-4 py-3 text-sm leading-relaxed text-emerald-900 ring-1 ring-emerald-100">
             {parentMode === "set"
               ? "First time here? Set your own password in 3 steps: 1) Enter the mobile number and email given to the school office. 2) We email you a 6 digit verification code. 3) Enter the code and choose your password. After that, login needs your mobile number and password."
               : "Enter the mobile number and email given to the school office. We will email you a 6 digit verification code, then you can choose a new password."}
@@ -141,8 +145,8 @@ export default function LoginPage() {
               </div>
             </>
           )}
-          {message && <p className="rounded-lg bg-emerald-50 p-3 text-sm font-medium text-emerald-800">{message}</p>}
-          {error && <p className="text-sm font-medium text-red-600">{error}</p>}
+          {message && <p className="rounded-xl bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-900 ring-1 ring-emerald-100">{message}</p>}
+          {error && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700 ring-1 ring-red-100">{error}</p>}
           <button className="btn-gold w-full" type="submit" disabled={busy}>
             {busy ? "Please wait..." : otpSent ? "Save Password" : "Send Verification Code to My Email"}
           </button>
@@ -177,14 +181,14 @@ export default function LoginPage() {
               <div>
                 <label className="label">Password</label>
                 <input type="password" autoComplete="current-password" className="input" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Your password" required />
-                <p className="mt-2 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">
+                <p className="mt-2 rounded-xl bg-emerald-50 px-4 py-3 text-sm leading-relaxed text-emerald-900 ring-1 ring-emerald-100">
                   For your child&apos;s safety, login opens only with your mobile number and your own password. Never share your password with anyone.
                 </p>
               </div>
             </>
           )}
-          {message && <p className="rounded-lg bg-emerald-50 p-3 text-sm font-medium text-emerald-800">{message}</p>}
-          {error && <p className="text-sm font-medium text-red-600">{error}</p>}
+          {message && <p className="rounded-xl bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-900 ring-1 ring-emerald-100">{message}</p>}
+          {error && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700 ring-1 ring-red-100">{error}</p>}
           <button className="btn-gold w-full" type="submit" disabled={busy}>{busy ? "Please wait..." : "Login"}</button>
           {role === "parent" && (
             <div className="space-y-2 text-center">

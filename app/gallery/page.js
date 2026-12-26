@@ -15,16 +15,17 @@ const ITEMS = [
 export default function GalleryPage() {
   return (
     <div>
-      <h1 className="text-2xl font-extrabold text-emerald-900">Gallery &amp; Events</h1>
-      <p className="mt-1 text-slate-500">Glimpses of school life at {SCHOOL.name}.</p>
-      <div className="mt-5 grid gap-4 sm:grid-cols-2 md:grid-cols-3">
+      <span className="eyebrow">Photo Gallery</span>
+      <h1 className="section-title">Gallery &amp; Events</h1>
+      <p className="section-sub">Glimpses of school life at {SCHOOL.name}.</p>
+      <div className="reveal mt-6 grid gap-4 sm:grid-cols-2 sm:gap-5 md:grid-cols-3">
         {ITEMS.map((g) => (
-          <div key={g.t} className="card overflow-hidden !p-0">
+          <div key={g.t} className="card card-hover group overflow-hidden !p-0">
             <div className="relative aspect-[4/3]">
-              <Image src={g.src} alt={g.alt} fill loading="lazy" sizes="(max-width: 640px) 100vw, 400px" className={"object-cover " + g.pos} />
+              <Image src={g.src} alt={g.alt} fill loading="lazy" sizes="(max-width: 640px) 100vw, 400px" className={"object-cover transition duration-500 group-hover:scale-105 " + g.pos} />
             </div>
-            <div className="p-4">
-              <p className="font-bold text-emerald-900">{g.t}</p>
+            <div className="p-4 sm:p-5">
+              <p className="font-extrabold text-emerald-950">{g.t}</p>
               <p className="text-sm text-slate-500">{g.d}</p>
             </div>
           </div>
