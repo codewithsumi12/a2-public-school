@@ -1,11 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
-import { load } from "../../lib/store";
+import { fetchCollection } from "../../lib/store";
 
 export default function NoticesPage() {
   const [notices, setNotices] = useState([]);
   useEffect(() => {
-    setNotices(load("notices"));
+    fetchCollection("notices").then(setNotices).catch(() => setNotices([]));
   }, []);
   return (
     <div>

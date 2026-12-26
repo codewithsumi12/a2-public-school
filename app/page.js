@@ -2,12 +2,12 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { SCHOOL, CLASSES, FEE_STRUCTURE } from "../lib/data";
-import { load } from "../lib/store";
+import { fetchCollection } from "../lib/store";
 
 export default function HomePage() {
   const [notices, setNotices] = useState([]);
   useEffect(() => {
-    setNotices(load("notices").slice(0, 3));
+    fetchCollection("notices").then((n) => setNotices(n.slice(0, 3))).catch(() => setNotices([]));
   }, []);
 
   return (
@@ -25,7 +25,7 @@ export default function HomePage() {
         </div>
         <div className="mt-8 grid max-w-lg grid-cols-3 gap-3 text-center">
           <div className="rounded-2xl bg-white/10 p-3"><p className="text-2xl font-extrabold">7</p><p className="text-xs">Classes (Nursery-5)</p></div>
-          <div className="rounded-2xl bg-white/10 p-3"><p className="text-2xl font-extrabold">10+</p><p className="text-xs">Caring Teachers</p></div>
+          <div className="rounded-2xl bg-white/10 p-3"><p className="text-2xl font-extrabold">Nursery-5</p><p className="text-xs">All Classes</p></div>
           <div className="rounded-2xl bg-white/10 p-3"><p className="text-2xl font-extrabold">100%</p><p className="text-xs">Online Updates</p></div>
         </div>
       </section>
@@ -58,6 +58,7 @@ export default function HomePage() {
         <section className="card">
           <h2 className="text-xl font-extrabold text-emerald-900">Latest Notices</h2>
           <ul className="mt-3 space-y-3">
+            {notices.length === 0 && <li className="text-sm text-slate-500">No notices yet.</li>}
             {notices.map((n) => (
               <li key={n.id} className="border-b border-slate-100 pb-2">
                 <p className="font-semibold">{n.title}</p>

@@ -2,36 +2,39 @@
 import { useState } from "react";
 import Link from "next/link";
 import { CLASSES, SCHOOL } from "../../lib/data";
-import { load, save, logMessage, nextApplicationNo } from "../../lib/store";
+
 
 export default function AdmissionPage() {
-  const [form, setForm] = useState({ studentName: "", className: "Nursery", dob: "", parentName: "", mobile: "", address: "", docName: "" });
+  const [form, setForm] = useState({ studentName: "", className: "Nursery", dob: "", parentName: "", mobile: "", parentEmail: "", address: "", docName: "" });
+  const [error, setError] = useState("");
   const [done, setDone] = useState(null);
 
   function set(k, v) {
     setForm((f) => ({ ...f, [k]: v }));
   }
 
-  function submit(e) {
+  async function submit(e) {
     e.preventDefault();
+    setError("");
     if (!/^\d{10}$/.test(form.mobile)) {
       alert("Please enter a correct 10 digit mobile number.");
       return;
     }
-    const appNo = nextApplicationNo();
-    const admissions = load("admissions");
-    admissions.unshift({
-      id: Date.now(),
-      appNo,
-      ...form,
-      status: "Pending",
-      date: new Date().toISOString().slice(0, 10),
+    const appNo = "A2PS/" + new Date().getFullYear() + "/" + String(Date.now()).slice(-6);
+    const res = await fetch("/api/data/admissions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        id: Date.now(), appNo, ...form,
+        status: "Pending",
+        date: new Date().toISOString().slice(0, 10),
+      }),
     });
-    save("admissions", admissions);
-    // WhatsApp confirmation is recorded in the Messages outbox. A real
-    // WhatsApp API is not connected yet, so no message goes to the phone.
-    logMessage(form.parentName, form.mobile, "Admission Confirmation",
-      `Namaste ${form.parentName}, ${SCHOOL.name} me ${form.studentName} ke admission ke liye dhanyavaad. Aapka Application Number hai: ${appNo}. School office jald sampark karega.`);
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      setError(data.error || "Could not submit. Please try again or contact the school office.");
+      return;
+    }
     setDone(appNo);
   }
 
@@ -42,7 +45,7 @@ export default function AdmissionPage() {
         <p className="mt-3 text-slate-600">Your Application Number is:</p>
         <p className="mt-2 text-3xl font-extrabold tracking-wide text-emerald-900">{done}</p>
         <p className="mt-3 text-sm text-slate-500">
-          A confirmation has been noted for WhatsApp to the parent mobile number. Please keep this number safe.
+          A confirmation email has been sent to the parent email address. Please keep this number safe.
           The school office will contact you for document verification.
         </p>
         <Link href="/" className="btn-green mt-6">Back to Home</Link>
@@ -64,8 +67,10 @@ export default function AdmissionPage() {
         <div><label className="label">Date of Birth *</label><input type="date" className="input" required value={form.dob} onChange={(e) => set("dob", e.target.value)} /></div>
         <div><label className="label">Parent / Guardian Name *</label><input className="input" required value={form.parentName} onChange={(e) => set("parentName", e.target.value)} /></div>
         <div><label className="label">Parent Mobile (WhatsApp) *</label><input className="input" required maxLength={10} value={form.mobile} onChange={(e) => set("mobile", e.target.value.replace(/\D/g, ""))} placeholder="10 digit mobile number" /></div>
+        <div><label className="label">Parent Email</label><input className="input" type="email" value={form.parentEmail} onChange={(e) => set("parentEmail", e.target.value)} placeholder="For admission and fee updates" /></div>
         <div><label className="label">Document (Birth Certificate / Aadhaar) - file name</label><input className="input" type="file" onChange={(e) => set("docName", e.target.files[0]?.name || "")} /></div>
         <div className="sm:col-span-2"><label className="label">Full Address *</label><textarea className="input" required rows={2} value={form.address} onChange={(e) => set("address", e.target.value)} /></div>
+        {error && <p className="text-sm font-medium text-red-600 sm:col-span-2">{error}</p>}
         <button className="btn-gold sm:col-span-2" type="submit">Submit Application</button>
       </form>
     </div>

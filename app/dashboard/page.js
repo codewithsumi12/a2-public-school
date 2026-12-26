@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { CLASSES, SUBJECTS, TIMETABLE, BUS_ROUTES, EXAMS, LIBRARY_BOOKS, SCHOOL, feeForClass, annualTotal, lateFeeFor } from "../../lib/data";
-import { useStore, load, save, logMessage } from "../../lib/store";
+import { CLASSES, SUBJECTS, TIMETABLE, EXAMS, SCHOOL, feeForClass, annualTotal, lateFeeFor } from "../../lib/data";
+import { useStore, logMessage, sendEmailEvent, fetchCollection } from "../../lib/store";
 
 function parseCSV(text) {
   const lines = text.trim().split(/\r?\n/);
@@ -37,6 +37,9 @@ export default function Dashboard() {
   const [messages, setMessages] = useStore("messages", []);
   const [homework, setHomework] = useStore("homework", []);
   const [issues, setIssues] = useStore("issues", []);
+  const [books, setBooks] = useStore("books", []);
+  const [busRoutes, setBusRoutes] = useStore("busRoutes", []);
+  const [salary, setSalary] = useStore("salary", []);
 
   useEffect(() => {
     try {
@@ -45,7 +48,10 @@ export default function Dashboard() {
   }, []);
 
   function refreshMessages() {
-    setMessages(load("messages"));
+    setTimeout(() => fetchCollection("messages").then(setMessages).catch(() => {}), 800);
+  }
+  function addMessage(to, phone, type, text) {
+    logMessage(to, phone, type, text, messages, setMessages);
   }
 
   if (!sReady) return <p className="card">Loading...</p>;
@@ -76,7 +82,7 @@ export default function Dashboard() {
           <h1 className="text-2xl font-extrabold capitalize text-emerald-900">{session.role} Dashboard</h1>
           <p className="text-sm text-slate-500">Welcome, {session.name} - {SCHOOL.name}</p>
         </div>
-        <button className="rounded-full bg-slate-800 px-4 py-2 text-sm font-semibold text-white" onClick={() => { localStorage.removeItem("a2ps_session"); location.href = "/login"; }}>
+        <button className="rounded-full bg-slate-800 px-4 py-2 text-sm font-semibold text-white" onClick={async () => { await fetch("/api/login", { method: "DELETE" }); localStorage.removeItem("a2ps_session"); location.href = "/login"; }}>
           Logout
         </button>
       </div>
@@ -100,7 +106,7 @@ export default function Dashboard() {
           <StudentsAdmin students={students} setStudents={setStudents} setPayments={setPayments} setAttendance={setAttendance} setMarks={setMarks} />
         )}
         {tab === "teachers" && isAdmin && <TeachersAdmin teachers={teachers} setTeachers={setTeachers} />}
-        {tab === "staff" && isAdmin && <Staff teachers={teachers} />}
+        {tab === "staff" && isAdmin && <Staff teachers={teachers} salary={salary} setSalary={setSalary} />}
         {tab === "attendance" && (
           <Attendance isParent={isParent} myChildren={myChildren} students={students} attendance={attendance} setAttendance={setAttendance} refreshMessages={refreshMessages} />
         )}
@@ -117,9 +123,9 @@ export default function Dashboard() {
           <Homework canAdd={!isParent} homework={homework} setHomework={setHomework} students={students} refreshMessages={refreshMessages} />
         )}
         {tab === "timetable" && <TimetableView />}
-        {tab === "transport" && <Transport students={isParent ? myChildren : students} showAll={!isParent} />}
-        {tab === "exams" && isAdmin && <Exams />}
-        {tab === "library" && isAdmin && <Library students={students} issues={issues} setIssues={setIssues} refreshMessages={refreshMessages} />}
+        {tab === "transport" && <Transport students={isParent ? myChildren : students} showAll={!isParent} busRoutes={busRoutes} setBusRoutes={setBusRoutes} isAdmin={isAdmin} />}
+        {tab === "exams" && isAdmin && <Exams students={students} />}
+        {tab === "library" && isAdmin && <Library students={students} issues={issues} setIssues={setIssues} books={books} setBooks={setBooks} refreshMessages={refreshMessages} />}
         {tab === "messages" && isAdmin && <Messages messages={messages} />}
         {tab === "my children" && isParent && (
           <div className="grid gap-4 sm:grid-cols-2">
@@ -185,10 +191,11 @@ function Admissions({ admissions, setAdmissions, students, setStudents, refreshM
     setAdmissions(admissions.map((x) => (x.id === a.id ? { ...x, status } : x)));
     if (status === "Approved") {
       const roll = students.filter((s) => s.className === a.className).length + 1;
-      setStudents([...students, { id: Date.now(), name: a.studentName, className: a.className, rollNo: roll, section: "A", dob: a.dob, gender: "", fatherName: a.parentName, motherName: "", parentPhone: a.mobile, address: a.address, demo: false }]);
-      logMessage(a.parentName, a.mobile, "Admission Approved", `Badhaai ho! ${a.studentName} ka admission ${SCHOOL.name} me ${a.className} ke liye confirm ho gaya hai. Roll Number: ${roll}.`);
+      setStudents([...students, { id: Date.now(), name: a.studentName, className: a.className, rollNo: roll, section: "A", dob: a.dob, gender: "", fatherName: a.parentName, motherName: "", parentPhone: a.mobile, parentEmail: a.parentEmail || "", address: a.address }]);
+      logMessage(a.parentName, a.mobile, "Admission Approved", `Congratulations! Admission of ${a.studentName} in ${a.className} at ${SCHOOL.name} is confirmed. Roll Number: ${roll}.`);
+      sendEmailEvent(a.parentEmail, a.parentName, "admission_confirmed", "Admission Confirmed - " + a.studentName + " | A 2 PUBLIC SCHOOL", "Namaste " + a.parentName + ",\n\nCongratulations! The admission of " + a.studentName + " in " + a.className + " at A 2 PUBLIC SCHOOL has been confirmed.\n\nApplication Number: " + a.appNo + "\nRoll Number: " + roll + "\n\nPlease visit the school office to complete the remaining formalities and fee payment. For any question, please call or WhatsApp us on 6206919573.\n\nWith regards,\nA 2 PUBLIC SCHOOL\nRaja Bazaar, Bailey Road, Patna-800014");
     } else {
-      logMessage(a.parentName, a.mobile, "Admission Update", `${a.studentName} ke admission (Application ${a.appNo}) par school office se sampark karein.`);
+      logMessage(a.parentName, a.mobile, "Admission Update", `Please contact the school office about the admission of ${a.studentName} (Application ${a.appNo}).`);
     }
     refreshMessages();
   }
@@ -218,7 +225,7 @@ function Admissions({ admissions, setAdmissions, students, setStudents, refreshM
   );
 }
 
-const EMPTY_STUDENT = { name: "", className: "Nursery", rollNo: "", dob: "", gender: "Boy", fatherName: "", motherName: "", parentPhone: "", address: "" };
+const EMPTY_STUDENT = { name: "", className: "Nursery", rollNo: "", dob: "", gender: "Boy", fatherName: "", motherName: "", parentPhone: "", parentEmail: "", address: "" };
 
 function StudentsAdmin({ students, setStudents, setPayments, setAttendance, setMarks }) {
   const [q, setQ] = useState("");
@@ -232,7 +239,7 @@ function StudentsAdmin({ students, setStudents, setPayments, setAttendance, setM
     e.preventDefault();
     if (!/^\d{10}$/.test(form.parentPhone)) return alert("Parent phone must be 10 digits - this becomes the parent login.");
     if (form.id) setStudents(students.map((s) => (s.id === form.id ? form : s)));
-    else setStudents([...students, { ...form, id: Date.now(), section: "A", rollNo: Number(form.rollNo) || students.filter((s) => s.className === form.className).length + 1, demo: false }]);
+    else setStudents([...students, { ...form, id: Date.now(), section: "A", rollNo: Number(form.rollNo) || students.filter((s) => s.className === form.className).length + 1 }]);
     setForm(null);
   }
 
@@ -247,7 +254,7 @@ function StudentsAdmin({ students, setStudents, setPayments, setAttendance, setM
         const className = CLASSES.find((c) => c.toLowerCase() === String(r.class || r.classname || "").toLowerCase());
         const phone = String(r.parentphone || r.phone || "").replace(/\D/g, "").slice(-10);
         if (!r.name || !className || phone.length !== 10) { skipped++; return; }
-        news.push({ id: Date.now() + i, name: r.name, className, rollNo: Number(r.roll || r.rollno) || 0, section: "A", dob: r.dob || "", gender: r.gender || "", fatherName: r.fathername || r.father || "", motherName: r.mothername || "", parentPhone: phone, address: r.address || "", demo: false });
+        news.push({ id: Date.now() + i, name: r.name, className, rollNo: Number(r.roll || r.rollno) || 0, section: "A", dob: r.dob || "", gender: r.gender || "", fatherName: r.fathername || r.father || "", motherName: r.mothername || "", parentPhone: phone, parentEmail: r.parentemail || r.email || "", address: r.address || "" });
         added++;
       });
       const withRoll = news.map((s) => s.rollNo ? s : { ...s, rollNo: students.filter((x) => x.className === s.className).length + news.filter((x) => x.className === s.className).indexOf(s) + 1 });
@@ -256,25 +263,19 @@ function StudentsAdmin({ students, setStudents, setPayments, setAttendance, setM
     });
   }
 
-  function clearDemo() {
-    if (!confirm("Remove all demo students, teachers-linked demo data, payments, attendance and marks? Real (non-demo) students will stay.")) return;
-    setStudents(students.filter((s) => !s.demo));
-    setPayments([]); setAttendance({}); setMarks([]);
-  }
 
   return (
     <div className="card">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-bold">Students - Real Data Management ({students.length})</h3>
+        <h3 className="font-bold">Students ({students.length})</h3>
         <div className="flex flex-wrap gap-2">
           <button className="btn-green" onClick={() => setForm({ ...EMPTY_STUDENT })}>+ Add Existing Student</button>
-          <button className="rounded-full bg-slate-700 px-4 py-2 text-sm font-semibold text-white" onClick={() => downloadCSV("students-template.csv", [["name", "class", "roll", "dob", "gender", "fatherName", "motherName", "parentPhone", "address"], ["Example Student", "Class 1", 1, "2020-05-10", "Boy", "Father Name", "Mother Name", "9812345678", "Patna"]])}>Download Template</button>
-          <button className="rounded-full bg-red-500 px-4 py-2 text-sm font-semibold text-white" onClick={clearDemo}>Clear Demo Data</button>
+          <button className="rounded-full bg-slate-700 px-4 py-2 text-sm font-semibold text-white" onClick={() => downloadCSV("students-template.csv", [["name", "class", "roll", "dob", "gender", "fatherName", "motherName", "parentPhone", "parentEmail", "address"]])}>Download Template</button>
         </div>
       </div>
       <div className="mt-3 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900">
         <strong>Purane Students Add Karein (old register admissions):</strong> prepare a CSV with columns
-        name, class, roll, dob, gender, fatherName, motherName, parentPhone, address and import it below.
+        name, class, roll, dob, gender, fatherName, motherName, parentPhone, parentEmail, address and import it below.
         Excel file ko pehle Save As &gt; CSV karke upload karein. Parent mobile hi parent login banega.
         <div className="mt-2"><input type="file" accept=".csv" onChange={importCSV} /></div>
         {csvMsg && <p className="mt-2 font-semibold">{csvMsg}</p>}
@@ -287,6 +288,7 @@ function StudentsAdmin({ students, setStudents, setPayments, setAttendance, setM
           <div><label className="label">DOB</label><input className="input" type="date" value={form.dob} onChange={(e) => setForm({ ...form, dob: e.target.value })} /></div>
           <div><label className="label">Father Name</label><input className="input" value={form.fatherName} onChange={(e) => setForm({ ...form, fatherName: e.target.value })} /></div>
           <div><label className="label">Mother Name</label><input className="input" value={form.motherName} onChange={(e) => setForm({ ...form, motherName: e.target.value })} /></div>
+          <div><label className="label">Parent Email</label><input className="input" type="email" value={form.parentEmail || ""} onChange={(e) => setForm({ ...form, parentEmail: e.target.value })} /></div>
           <div><label className="label">Parent Phone (login)</label><input className="input" maxLength={10} value={form.parentPhone} onChange={(e) => setForm({ ...form, parentPhone: e.target.value.replace(/\D/g, "") })} /></div>
           <div className="sm:col-span-2"><label className="label">Address</label><input className="input" value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} /></div>
           <div className="flex gap-2 sm:col-span-3">
@@ -305,7 +307,7 @@ function StudentsAdmin({ students, setStudents, setPayments, setAttendance, setM
           <tbody>
             {list.map((s) => (
               <tr key={s.id} className="border-b border-slate-100">
-                <td className="py-2 font-medium">{s.name}{s.demo ? " (demo)" : ""}</td><td>{s.className}</td><td>{s.rollNo}</td><td>{s.fatherName}</td><td>{s.parentPhone}</td>
+                <td className="py-2 font-medium">{s.name}</td><td>{s.className}</td><td>{s.rollNo}</td><td>{s.fatherName}</td><td>{s.parentPhone}</td>
                 <td className="whitespace-nowrap">
                   <button className="mr-2 font-semibold text-emerald-700" onClick={() => setForm(s)}>Edit</button>
                   <button className="font-semibold text-red-500" onClick={() => confirm("Delete this student?") && setStudents(students.filter((x) => x.id !== s.id))}>Delete</button>
@@ -327,7 +329,7 @@ function TeachersAdmin({ teachers, setTeachers }) {
   function saveForm(e) {
     e.preventDefault();
     if (form.id) setTeachers(teachers.map((t) => (t.id === form.id ? form : t)));
-    else setTeachers([...teachers, { ...form, id: Date.now(), demo: false }]);
+    else setTeachers([...teachers, { ...form, id: Date.now() }]);
     setForm(null);
   }
   function importCSV(e) {
@@ -335,7 +337,7 @@ function TeachersAdmin({ teachers, setTeachers }) {
     if (!file) return;
     file.text().then((text) => {
       const rows = parseCSV(text);
-      const news = rows.filter((r) => r.name).map((r, i) => ({ id: Date.now() + i, name: r.name, subject: r.subject || "", classIncharge: r.classincharge || r.incharge || "", phone: String(r.phone || "").replace(/\D/g, "").slice(-10), salary: Number(r.salary) || 0, demo: false }));
+      const news = rows.filter((r) => r.name).map((r, i) => ({ id: Date.now() + i, name: r.name, subject: r.subject || "", classIncharge: r.classincharge || r.incharge || "", phone: String(r.phone || "").replace(/\D/g, "").slice(-10), salary: Number(r.salary) || 0 }));
       setTeachers([...teachers, ...news]);
       setMsg(`Import done: ${news.length} teachers added.`);
     });
@@ -343,7 +345,7 @@ function TeachersAdmin({ teachers, setTeachers }) {
   return (
     <div className="card">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-bold">Teachers - Real Data Management ({teachers.length})</h3>
+        <h3 className="font-bold">Teachers ({teachers.length})</h3>
         <div className="flex gap-2">
           <button className="btn-green" onClick={() => setForm({ ...EMPTY_TEACHER })}>+ Add Teacher</button>
           <label className="cursor-pointer rounded-full bg-slate-700 px-4 py-2 text-sm font-semibold text-white">CSV Import<input type="file" accept=".csv" className="hidden" onChange={importCSV} /></label>
@@ -369,7 +371,7 @@ function TeachersAdmin({ teachers, setTeachers }) {
           <tbody>
             {teachers.map((t) => (
               <tr key={t.id} className="border-b border-slate-100">
-                <td className="py-2 font-medium">{t.name}{t.demo ? " (demo)" : ""}</td><td>{t.subject}</td><td>{t.classIncharge || "-"}</td><td>{t.phone}</td><td>₹{t.salary}</td>
+                <td className="py-2 font-medium">{t.name}</td><td>{t.subject}</td><td>{t.classIncharge || "-"}</td><td>{t.phone}</td><td>₹{t.salary}</td>
                 <td className="whitespace-nowrap">
                   <button className="mr-2 font-semibold text-emerald-700" onClick={() => setForm(t)}>Edit</button>
                   <button className="font-semibold text-red-500" onClick={() => confirm("Delete this teacher?") && setTeachers(teachers.filter((x) => x.id !== t.id))}>Delete</button>
@@ -383,13 +385,17 @@ function TeachersAdmin({ teachers, setTeachers }) {
   );
 }
 
-function Staff({ teachers }) {
-  const [paid, setPaid] = useState({});
+function Staff({ teachers, salary, setSalary }) {
   const month = new Date().toISOString().slice(0, 7);
+  const paid = {};
+  salary.filter((r) => r.month === month).forEach((r) => { paid[r.teacherId] = r.paid; });
+  function markPaid(t) {
+    setSalary([...salary.filter((r) => !(r.month === month && r.teacherId === t.id)), { id: Date.now(), teacherId: t.id, month, amount: Number(t.salary) || 0, paid: true }]);
+  }
   return (
     <div className="card">
       <h3 className="font-bold">Staff Management - Salary ({month}) &amp; Leave</h3>
-      <p className="mt-1 text-sm text-slate-500">Teacher leave applications are approved by the admin here in a real setup; this demo tracks salary payment status for the current month.</p>
+      <p className="mt-1 text-sm text-slate-500">Salary payment status for the current month is saved in the database.</p>
       <table className="mt-3 w-full text-left text-sm">
         <thead><tr className="border-b"><th className="py-2">Teacher</th><th>Subject</th><th>Salary</th><th>Status</th><th>Action</th></tr></thead>
         <tbody>
@@ -397,11 +403,12 @@ function Staff({ teachers }) {
             <tr key={t.id} className="border-b border-slate-100">
               <td className="py-2 font-medium">{t.name}</td><td>{t.subject}</td><td>₹{t.salary}</td>
               <td>{paid[t.id] ? <span className="font-semibold text-emerald-700">Paid</span> : <span className="text-amber-600">Pending</span>}</td>
-              <td>{!paid[t.id] && <button className="font-semibold text-emerald-700" onClick={() => setPaid({ ...paid, [t.id]: true })}>Mark Paid</button>}</td>
+              <td>{!paid[t.id] && <button className="font-semibold text-emerald-700" onClick={() => markPaid(t)}>Mark Paid</button>}</td>
             </tr>
           ))}
         </tbody>
       </table>
+      {teachers.length === 0 && <p className="mt-2 text-sm text-slate-500">No teachers added yet.</p>}
     </div>
   );
 }
@@ -418,9 +425,12 @@ function Attendance({ isParent, myChildren, students, attendance, setAttendance,
   }
   function saveDay() {
     const absent = roster.filter((s) => !day[s.id]);
-    absent.forEach((s) => logMessage(s.fatherName, s.parentPhone, "Absent Alert", `Namaste, aapka bachcha ${s.name} (${s.className}) aaj ${date} ko school me absent hai. - ${SCHOOL.name}`));
+    absent.forEach((s) => {
+      logMessage(s.fatherName, s.parentPhone, "Absent Alert", `Namaste, your child ${s.name} (${s.className}) was absent from school today, ${date}. - ${SCHOOL.name}`);
+      sendEmailEvent(s.parentEmail, s.fatherName, "absent", "Absent Today - " + s.name + " | A 2 PUBLIC SCHOOL", "Namaste " + s.fatherName + ",\n\nThis is to inform you that " + s.name + " (" + s.className + ", Roll No. " + s.rollNo + ") was absent from school today, " + date + ".\n\nIf there is a reason for the absence, please inform the school office on 6206919573.\n\nWith regards,\nA 2 PUBLIC SCHOOL\nRaja Bazaar, Bailey Road, Patna-800014");
+    });
     refreshMessages();
-    alert(`Attendance saved. Absent alerts logged for ${absent.length} parents (Messages outbox). In a live setup these go on WhatsApp by 10:00 AM.`);
+    alert(`Attendance saved. Absent alerts recorded for ${absent.length} parents, and email sent to parents with an email address.`);
   }
   function pctFor(studentId) {
     const days = Object.values(attendance);
@@ -481,7 +491,7 @@ function Fees({ isAdmin, isParent, myChildren, students, payments, setPayments, 
     if (!s) return alert("Select a student.");
     if (!/^\d{12}$/.test(form.utr)) return alert("UTR number is 12 digits - check your UPI app payment details.");
     setPayments([{ id: Date.now(), studentId: s.id, term: form.term, amount: Number(form.amount), utr: form.utr, status: "Pending", date: new Date().toISOString().slice(0, 10) }, ...payments]);
-    logMessage(s.fatherName, s.parentPhone, "Fee Payment Received", `${s.name} ki fees ₹${form.amount} (${form.term}) UTR ${form.utr} se mili hai. School verify karke receipt bhejega.`);
+    logMessage(s.fatherName, s.parentPhone, "Fee Payment Received", `Fee payment of Rs ${form.amount} (${form.term}) for ${s.name} received with UTR ${form.utr}. The school will verify it and send the receipt.`);
     refreshMessages();
     alert("Payment recorded. It will show as Verified after the school checks the UTR, then the receipt can be printed.");
     setForm({ studentId: "", term: "Term 1", amount: "", utr: "" });
@@ -490,7 +500,10 @@ function Fees({ isAdmin, isParent, myChildren, students, payments, setPayments, 
     setPayments(payments.map((x) => (x.id === p.id ? { ...x, status, receiptNo: status === "Verified" ? "RCPT/" + p.id : x.receiptNo } : x)));
     if (status === "Verified") {
       const s = students.find((x) => x.id === p.studentId);
-      if (s) logMessage(s.fatherName, s.parentPhone, "Fee Receipt", `${s.name} ki fees ₹${p.amount} verify ho gayi hai. Receipt No: RCPT/${p.id}. Dhanyavaad.`);
+      if (s) {
+        logMessage(s.fatherName, s.parentPhone, "Fee Receipt", `Fee payment of Rs ${p.amount} for ${s.name} is verified. Receipt No: RCPT/${p.id}. Thank you.`);
+        sendEmailEvent(s.parentEmail, s.fatherName, "fee_receipt", "Fee Receipt - " + s.name + ", " + p.term + " | A 2 PUBLIC SCHOOL", "Namaste " + s.fatherName + ",\n\nWe have received the fee payment for " + s.name + " (" + s.className + ", Roll No. " + s.rollNo + ").\n\nTerm: " + p.term + "\nAmount Paid: Rs " + p.amount + "\nReceipt Number: RCPT/" + p.id + "\nUTR: " + p.utr + "\n\nThank you for your timely payment.\n\nWith regards,\nA 2 PUBLIC SCHOOL\nRaja Bazaar, Bailey Road, Patna-800014", { intro: "We have received the fee payment for your child. Thank you for your timely payment.", rows: [["Student Name", s.name], ["Class", s.className], ["Roll Number", s.rollNo], ["Term", p.term], ["Amount Paid", "Rs " + p.amount], ["Receipt Number", "RCPT/" + p.id], ["UTR", p.utr]], note: "Please keep this receipt safe for your records." });
+      }
       refreshMessages();
     }
   }
@@ -539,7 +552,10 @@ function Fees({ isAdmin, isParent, myChildren, students, payments, setPayments, 
       {isAdmin && (
         <div className="card">
           <h3 className="font-bold">Defaulter List (fees pending)</h3>
-          <button className="btn-green mt-2" onClick={() => { defaulters.forEach((x) => logMessage(x.s.fatherName, x.s.parentPhone, "Fee Reminder", `Namaste, ${x.s.name} ki fees ₹${x.due} baki hai. Kripya jald jama karein. - ${SCHOOL.name}`)); refreshMessages(); alert("Reminders logged for " + defaulters.length + " parents in Messages outbox."); }}>Send Reminder to All Defaulters</button>
+          <button className="btn-green mt-2" onClick={() => { defaulters.forEach((x) => {
+            logMessage(x.s.fatherName, x.s.parentPhone, "Fee Reminder", `Namaste, fee of Rs ${x.due} for ${x.s.name} is pending. Please pay at the earliest. - ${SCHOOL.name}`);
+            sendEmailEvent(x.s.parentEmail, x.s.fatherName, "fee_reminder", "Fee Reminder - " + x.s.name + " | A 2 PUBLIC SCHOOL", "Namaste " + x.s.fatherName + ",\n\nThis is a gentle reminder that the fee of " + x.s.name + " (" + x.s.className + ", Roll No. " + x.s.rollNo + ") is pending.\n\nAmount Due: Rs " + x.due + "\n\nPlease pay the fee at the earliest to avoid a late fee. You can pay through UPI from the Fees section of the school portal, or at the school office.\n\nFor any question, please call or WhatsApp us on 6206919573.\n\nWith regards,\nA 2 PUBLIC SCHOOL\nRaja Bazaar, Bailey Road, Patna-800014");
+          }); refreshMessages(); alert("Reminders recorded for " + defaulters.length + " parents, and email sent to parents with an email address."); }}>Send Reminder to All Defaulters</button>
           <div className="mt-3 max-h-72 overflow-auto">
             {defaulters.slice(0, 30).map((x) => <p key={x.s.id} className="border-b border-slate-100 py-1.5 text-sm">{x.s.name} ({x.s.className}) - Due ₹{x.due} (Paid ₹{x.paid} of ₹{x.total})</p>)}
           </div>
@@ -566,7 +582,15 @@ function Results({ isParent, myChildren, students, marks, setMarks }) {
     }));
     const rest = marks.filter((m) => !(m.exam === exam && roster.some((s) => s.id === m.studentId)));
     setMarks([...rest, ...rows]);
-    alert(rows.length + " marks saved for " + exam + ". Parents can see the report card from the Results page.");
+    roster.forEach((s) => {
+      const mine = rows.filter((r) => r.studentId === s.id);
+      if (mine.length && s.parentEmail) {
+        const total = mine.reduce((a, m) => a + Number(m.marks || 0), 0);
+        const pct = ((total / (mine.length * 100)) * 100).toFixed(1);
+        sendEmailEvent(s.parentEmail, s.fatherName, "result", "Result Published - " + s.name + ", " + exam + " | A 2 PUBLIC SCHOOL", "Namaste " + s.fatherName + ",\n\nThe result of " + s.name + " (" + s.className + ", Roll No. " + s.rollNo + ") for " + exam + " has been published.\n\nTotal Marks: " + total + " / " + mine.length * 100 + "\nPercentage: " + pct + "%\n\nYou can see the full report card after parent login, or collect it from the school office.\n\nWith regards,\nA 2 PUBLIC SCHOOL\nRaja Bazaar, Bailey Road, Patna-800014");
+      }
+    });
+    alert(rows.length + " marks saved for " + exam + ". Result email sent to parents with an email address.");
   }
   function importMarksCSV(e) {
     const file = e.target.files[0];
@@ -640,7 +664,7 @@ function Notices({ isAdmin, notices, setNotices, students, refreshMessages }) {
     const seen = new Set();
     targets.forEach((s) => { if (!seen.has(s.parentPhone)) { seen.add(s.parentPhone); logMessage(s.fatherName, s.parentPhone, "Notice", `${form.title}: ${form.body}`); } });
     refreshMessages();
-    alert("Notice published on the website board and logged to " + seen.size + " parents in the Messages outbox (WhatsApp + SMS).");
+    alert("Notice published on the website board and recorded for " + seen.size + " parents in the Messages log.");
     setForm({ title: "", body: "", audience: "All" });
   }
   return (
@@ -673,7 +697,7 @@ function Homework({ canAdd, homework, setHomework, students, refreshMessages }) 
     students.filter((s) => s.className === form.className).forEach((s) => { if (!seen.has(s.parentPhone)) { seen.add(s.parentPhone); logMessage(s.fatherName, s.parentPhone, "Homework", `${form.className} ${form.subject} homework: ${form.text}`); } });
     refreshMessages();
     setForm({ className: "Class 1", subject: "Maths", text: "", fileName: "" });
-    alert("Homework saved and logged to parents of " + form.className + ".");
+    alert("Homework saved and recorded for parents of " + form.className + ".");
   }
   return (
     <div className="space-y-5">
@@ -718,7 +742,7 @@ function TimetableView() {
   );
 }
 
-function Transport({ students, showAll }) {
+function Transport({ students, showAll, busRoutes, setBusRoutes, isAdmin }) {
   const [current, setCurrent] = useState({});
   function advance(route) {
     const idx = current[route.id] ?? -1;
@@ -728,11 +752,11 @@ function Transport({ students, showAll }) {
   return (
     <div className="space-y-4">
       <p className="card text-sm text-slate-600">
-        Bus position here is updated by the driver/admin tapping &quot;Bus Reached Next Stop&quot; - no GPS device is connected.
-        In a live setup, parents get an alert when the bus reaches their child&apos;s stop.
+        Bus position is updated by the driver/admin tapping &quot;Bus Reached Next Stop&quot;.
         {!showAll && students.length > 0 && <> Your child&apos;s stop: <strong>{students[0].busStop || "Not on bus route"}</strong></>}
       </p>
-      {BUS_ROUTES.map((r) => (
+      {busRoutes.length === 0 && <p className="card text-sm text-slate-500">No bus routes added yet.{isAdmin ? " Add the first route below." : ""}</p>}
+      {busRoutes.map((r) => (
         <div key={r.id} className="card">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="font-bold">{r.route} - Bus {r.busNo}</h3>
@@ -747,20 +771,42 @@ function Transport({ students, showAll }) {
           <p className="mt-2 text-sm font-medium">Current stop: {(current[r.id] ?? -1) >= 0 ? r.stops[current[r.id]] : "Not started"}</p>
         </div>
       ))}
+      {isAdmin && <AddBusRoute busRoutes={busRoutes} setBusRoutes={setBusRoutes} />}
     </div>
   );
 }
 
-function Exams() {
+function AddBusRoute({ busRoutes, setBusRoutes }) {
+  const [form, setForm] = useState({ route: "", driver: "", driverPhone: "", busNo: "", stops: "" });
+  function add(e) {
+    e.preventDefault();
+    setBusRoutes([...busRoutes, { id: Date.now(), route: form.route, driver: form.driver, driverPhone: form.driverPhone, busNo: form.busNo, stops: form.stops.split(",").map((x) => x.trim()).filter(Boolean) }]);
+    setForm({ route: "", driver: "", driverPhone: "", busNo: "", stops: "" });
+  }
+  return (
+    <form onSubmit={add} className="card">
+      <h3 className="font-bold">Add Bus Route</h3>
+      <div className="mt-3 grid gap-3 sm:grid-cols-3">
+        <input className="input" placeholder="Route name" required value={form.route} onChange={(e) => setForm({ ...form, route: e.target.value })} />
+        <input className="input" placeholder="Driver name" value={form.driver} onChange={(e) => setForm({ ...form, driver: e.target.value })} />
+        <input className="input" placeholder="Driver phone" maxLength={10} value={form.driverPhone} onChange={(e) => setForm({ ...form, driverPhone: e.target.value.replace(/\D/g, "") })} />
+        <input className="input" placeholder="Bus number" value={form.busNo} onChange={(e) => setForm({ ...form, busNo: e.target.value })} />
+        <input className="input sm:col-span-2" placeholder="Stops, comma separated" required value={form.stops} onChange={(e) => setForm({ ...form, stops: e.target.value })} />
+        <button className="btn-gold max-w-[200px]" type="submit">Add Route</button>
+      </div>
+    </form>
+  );
+}
+
+function Exams({ students }) {
   function admitCard() {
     const cls = prompt("Class (Nursery, KG, Class 1 to 5)?");
     const roll = prompt("Roll Number?");
     if (!cls || !roll) return;
-    const students = load("students");
     const s = students.find((x) => x.className === cls && String(x.rollNo) === String(roll).trim());
     if (!s) return alert("Student not found.");
     const w = window.open("", "_blank");
-    w.document.write(`<html><head><title>Admit Card</title></head><body style="font-family:Arial;padding:30px"><h2>${SCHOOL.name}</h2><p>${SCHOOL.address}</p><hr/><h3>Admit Card - Half Yearly Exam</h3><p>Name: ${s.name}</p><p>Class: ${s.className} - ${s.section} | Roll No: ${s.rollNo}</p><p>Father: ${s.fatherName}</p><p>Date Sheet: 15 Sep to 24 Sep 2026 - Hindi, English, Maths, EVS, Computer</p></body></html>`);
+    w.document.write(`<html><head><title>Admit Card</title></head><body style="font-family:Arial;padding:30px"><h2>${SCHOOL.name}</h2><p>${SCHOOL.address}</p><hr/><h3>Admit Card</h3><p>Name: ${s.name}</p><p>Class: ${s.className} - ${s.section} | Roll No: ${s.rollNo}</p><p>Father: ${s.fatherName}</p><p>Subjects: Hindi, English, Maths, EVS, Computer</p></body></html>`);
     w.document.close();
     w.print();
   }
@@ -769,7 +815,7 @@ function Exams() {
       <h3 className="font-bold">Exam Management</h3>
       <table className="mt-3 w-full text-left text-sm">
         <thead><tr className="border-b"><th className="py-2">Exam</th><th>Start</th><th>End</th></tr></thead>
-        <tbody>{EXAMS.map((x) => <tr key={x.id} className="border-b border-slate-100"><td className="py-2 font-medium">{x.name}</td><td>{x.start}</td><td>{x.end}</td></tr>)}</tbody>
+        <tbody>{EXAMS.map((x) => <tr key={x.id} className="border-b border-slate-100"><td className="py-2 font-medium">{x.name}</td><td>{x.start || "To be announced"}</td><td>{x.end || "To be announced"}</td></tr>)}</tbody>
       </table>
       <p className="mt-3 text-sm text-slate-500">Date sheet notice is published on the Notice Board for every exam.</p>
       <button className="btn-gold mt-3" onClick={admitCard}>Download Admit Card by Roll Number</button>
@@ -777,7 +823,7 @@ function Exams() {
   );
 }
 
-function Library({ students, issues, setIssues, refreshMessages }) {
+function Library({ students, issues, setIssues, books, setBooks, refreshMessages }) {
   const [form, setForm] = useState({ bookId: "", studentId: "" });
   function issue(e) {
     e.preventDefault();
@@ -790,17 +836,19 @@ function Library({ students, issues, setIssues, refreshMessages }) {
     let n = 0;
     issues.filter((i) => !i.returned && i.due < today).forEach((i) => {
       const s = students.find((x) => x.id === i.studentId);
-      if (s) { logMessage(s.fatherName, s.parentPhone, "Library Reminder", `Library book ki due date nikal gayi hai. Kripya book wapas karein. - ${SCHOOL.name}`); n++; }
+      if (s) { logMessage(s.fatherName, s.parentPhone, "Library Reminder", `The library book due date has passed. Please return the book. - ${SCHOOL.name}`); n++; }
     });
     refreshMessages();
-    alert("Due date reminders logged for " + n + " parents.");
+    alert("Due date reminders recorded for " + n + " parents.");
   }
   return (
     <div className="space-y-5">
       <div className="card">
         <h3 className="font-bold">Library - Issue a Book</h3>
+        {books.length === 0 && <p className="mt-2 text-sm text-slate-500">No books added yet. Add the first book below.</p>}
+        <AddBook books={books} setBooks={setBooks} />
         <form onSubmit={issue} className="mt-3 flex flex-wrap gap-3">
-          <select className="input max-w-[240px]" value={form.bookId} onChange={(e) => setForm({ ...form, bookId: e.target.value })} required><option value="">Select Book</option>{LIBRARY_BOOKS.map((b) => <option key={b.id} value={b.id}>{b.title} ({b.copies} copies)</option>)}</select>
+          <select className="input max-w-[240px]" value={form.bookId} onChange={(e) => setForm({ ...form, bookId: e.target.value })} required><option value="">Select Book</option>{books.map((b) => <option key={b.id} value={b.id}>{b.title} ({b.copies} copies)</option>)}</select>
           <select className="input max-w-[240px]" value={form.studentId} onChange={(e) => setForm({ ...form, studentId: e.target.value })} required><option value="">Select Student</option>{students.map((s) => <option key={s.id} value={s.id}>{s.name} - {s.className}</option>)}</select>
           <button className="btn-gold" type="submit">Issue Book</button>
           <button type="button" className="btn-green" onClick={reminders}>Send Due Reminders</button>
@@ -809,7 +857,7 @@ function Library({ students, issues, setIssues, refreshMessages }) {
       <div className="card">
         <h3 className="font-bold">Issue / Return Records</h3>
         {issues.map((i) => {
-          const b = LIBRARY_BOOKS.find((x) => x.id === i.bookId);
+          const b = books.find((x) => x.id === i.bookId);
           const s = students.find((x) => x.id === i.studentId);
           return (
             <div key={i.id} className="mt-2 flex items-center justify-between border-b border-slate-100 pb-2 text-sm">
@@ -824,14 +872,30 @@ function Library({ students, issues, setIssues, refreshMessages }) {
   );
 }
 
+function AddBook({ books, setBooks }) {
+  const [form, setForm] = useState({ title: "", author: "", copies: 1 });
+  function add(e) {
+    e.preventDefault();
+    setBooks([...books, { id: Date.now(), title: form.title, author: form.author, copies: Number(form.copies) || 1 }]);
+    setForm({ title: "", author: "", copies: 1 });
+  }
+  return (
+    <form onSubmit={add} className="mt-3 flex flex-wrap gap-3">
+      <input className="input max-w-[220px]" placeholder="Book title" required value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
+      <input className="input max-w-[180px]" placeholder="Author" value={form.author} onChange={(e) => setForm({ ...form, author: e.target.value })} />
+      <input className="input max-w-[110px]" type="number" min="1" placeholder="Copies" value={form.copies} onChange={(e) => setForm({ ...form, copies: e.target.value })} />
+      <button className="btn-green" type="submit">Add Book</button>
+    </form>
+  );
+}
+
 function Messages({ messages }) {
   return (
     <div className="card">
       <h3 className="font-bold">Messages Outbox (WhatsApp / SMS Log)</h3>
       <p className="mt-1 text-sm text-slate-500">
-        No WhatsApp Business API is connected yet, so messages do not reach real phones. Every automatic message is
-        recorded here so the full flow can be verified. After connecting the free Meta WhatsApp API keys in environment
-        variables, the same messages will be delivered to phones.
+        WhatsApp messages are recorded here; no WhatsApp API is connected yet, so they do not reach phones.
+        Automatic email (admission, fees, absent, result) is sent separately to the parent email address.
       </p>
       {messages.map((m) => (
         <div key={m.id} className="mt-3 border-b border-slate-100 pb-2 text-sm">
@@ -840,7 +904,7 @@ function Messages({ messages }) {
           <p className="text-xs text-slate-400">{m.channel}</p>
         </div>
       ))}
-      {messages.length === 0 && <p className="mt-2 text-sm text-slate-500">No messages yet. Submit an admission or publish a notice to see entries here.</p>}
+      {messages.length === 0 && <p className="mt-2 text-sm text-slate-500">No messages yet.</p>}
     </div>
   );
 }

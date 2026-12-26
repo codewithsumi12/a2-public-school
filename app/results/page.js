@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { CLASSES, SUBJECTS } from "../../lib/data";
-import { load } from "../../lib/store";
+import { fetchCollection } from "../../lib/store";
 
 export default function ResultsPage() {
   const [className, setClassName] = useState("Class 1");
@@ -9,16 +9,25 @@ export default function ResultsPage() {
   const [card, setCard] = useState(null);
   const [msg, setMsg] = useState("");
 
-  function search(e) {
+  async function search(e) {
     e.preventDefault();
-    const students = load("students");
+    let students = [];
+    let allMarks = [];
+    try {
+      students = await fetchCollection("students");
+      allMarks = await fetchCollection("marks");
+    } catch (err) {
+      setCard(null);
+      setMsg(err.message + " Report cards are also available after parent login.");
+      return;
+    }
     const st = students.find((s) => s.className === className && String(s.rollNo) === String(roll).trim());
     if (!st) {
       setCard(null);
       setMsg("No student found for this class and roll number.");
       return;
     }
-    const marks = load("marks").filter((m) => m.studentId === st.id);
+    const marks = allMarks.filter((m) => m.studentId === st.id);
     if (marks.length === 0) {
       setCard(null);
       setMsg("Marks for this student are not uploaded yet. Please check later.");
