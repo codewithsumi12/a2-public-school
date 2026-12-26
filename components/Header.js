@@ -23,7 +23,7 @@ export default function Header() {
               A2
             </span>
             <span>
-              <span className="block text-lg font-extrabold leading-tight text-white">{SCHOOL.name}</span>
+              <span className="block text-base font-extrabold sm:text-lg leading-tight text-white">{SCHOOL.name}</span>
               <span className="block text-xs text-emerald-100">{SCHOOL.address}</span>
             </span>
           </Link>
@@ -34,7 +34,7 @@ export default function Header() {
         </div>
         <nav className="flex gap-1 overflow-x-auto pb-3">
           {NAV.map((n) => (
-            <Link key={n.href} href={n.href} className="whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium text-white hover:bg-white/15">
+            <Link key={n.href} href={n.href} className="whitespace-nowrap rounded-full px-3.5 py-2.5 text-sm font-medium text-white hover:bg-white/15">
               {n.label}
             </Link>
           ))}

@@ -14,14 +14,14 @@ export default function HomePage() {
   return (
     <div>
       {/* Hero */}
-      <section className="relative overflow-hidden rounded-3xl px-6 py-12 text-white sm:px-10" style={{ background: "linear-gradient(120deg,#0b2a4a 40%,#0e7a4f)" }}>
+      <section className="relative overflow-hidden rounded-3xl px-5 py-10 sm:px-10 sm:py-12 text-white sm:px-10" style={{ background: "linear-gradient(120deg,#0b2a4a 40%,#0e7a4f)" }}>
         <Image src="/images/happy-students.webp" alt="Happy students of A 2 PUBLIC SCHOOL with school bags, books and pencils" fill priority sizes="(max-width: 768px) 100vw, 1200px" className="object-cover object-right" />
         <div className="absolute inset-0" style={{ background: "linear-gradient(90deg, rgba(11,42,74,0.96) 0%, rgba(11,42,74,0.88) 42%, rgba(14,122,79,0.35) 72%, rgba(14,122,79,0.08) 100%)" }} />
         <div className="relative max-w-2xl">
         <span className="inline-block rounded-full px-3 py-1 text-xs font-bold" style={{ background: "#d4a017", color: "#231a00" }}>
           Admissions Open {SCHOOL.session}
         </span>
-        <h1 className="mt-4 text-3xl font-extrabold leading-tight sm:text-5xl">{SCHOOL.name}</h1>
+        <h1 className="mt-4 text-[28px] font-extrabold leading-tight sm:text-5xl">{SCHOOL.name}</h1>
         <p className="mt-3 max-w-xl text-emerald-50">{SCHOOL.tagline}. Admission, fees, attendance, results and notices - everything online for parents, for classes Nursery to Class 5.</p>
         <div className="mt-6 flex flex-wrap gap-3">
           <Link href="/admission" className="btn-gold">Apply for Admission</Link>
@@ -29,7 +29,7 @@ export default function HomePage() {
         </div>
         <div className="mt-8 grid max-w-lg grid-cols-3 gap-3 text-center">
           <div className="rounded-2xl bg-white/10 p-3 backdrop-blur-sm"><p className="text-2xl font-extrabold">7</p><p className="text-xs">Classes (Nursery-5)</p></div>
-          <div className="rounded-2xl bg-white/10 p-3 backdrop-blur-sm"><p className="text-2xl font-extrabold">Nursery-5</p><p className="text-xs">All Classes</p></div>
+          <div className="rounded-2xl bg-white/10 p-3 backdrop-blur-sm"><p className="text-lg font-extrabold sm:text-2xl">Nursery-5</p><p className="text-xs">All Classes</p></div>
           <div className="rounded-2xl bg-white/10 p-3 backdrop-blur-sm"><p className="text-2xl font-extrabold">100%</p><p className="text-xs">Online Updates</p></div>
         </div>
         </div>
