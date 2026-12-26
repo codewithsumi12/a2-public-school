@@ -78,19 +78,19 @@ export default function Dashboard() {
 
   return (
     <div>
-      <div className="no-print flex flex-wrap items-center justify-between gap-3">
+      <div className="no-print reveal flex flex-wrap items-center justify-between gap-3 rounded-3xl px-5 py-5 text-white shadow-xl shadow-emerald-950/20 sm:px-7" style={{ background: "linear-gradient(110deg,#0b2a4a,#0e7a4f 130%)" }}>
         <div>
-          <h1 className="text-xl font-extrabold capitalize sm:text-2xl text-emerald-900">{session.role} Dashboard</h1>
-          <p className="text-sm text-slate-500">Welcome, {session.name} - {SCHOOL.name}</p>
+          <h1 className="text-xl font-extrabold capitalize text-white sm:text-[28px]">{session.role} Dashboard</h1>
+          <p className="mt-0.5 text-sm text-emerald-50/90">Welcome, {session.name} · {SCHOOL.name}</p>
         </div>
-        <button className="rounded-full bg-slate-800 px-4 py-2 text-sm font-semibold text-white" onClick={async () => { await fetch("/api/login", { method: "DELETE" }); localStorage.removeItem("a2ps_session"); location.href = "/login"; }}>
+        <button className="btn-outline !min-h-0 !px-5 !py-2.5 text-sm" onClick={async () => { await fetch("/api/login", { method: "DELETE" }); localStorage.removeItem("a2ps_session"); location.href = "/login"; }}>
           Logout
         </button>
       </div>
 
       <div className="no-print -mx-1 mt-4 flex gap-2 overflow-x-auto px-1 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {TABS.map((t) => (
-          <button key={t} onClick={() => setTab(t)} className={`whitespace-nowrap rounded-full px-3.5 py-2.5 text-[13px] font-semibold capitalize sm:px-4 sm:text-sm ${tab === t ? "bg-emerald-700 text-white" : "bg-white shadow"}`}>
+          <button key={t} onClick={() => setTab(t)} className={`whitespace-nowrap rounded-full px-4 py-2.5 text-[13px] font-bold capitalize transition sm:text-sm ${tab === t ? "bg-gradient-to-r from-emerald-700 to-emerald-950 text-white shadow-lg shadow-emerald-900/25" : "bg-white text-slate-600 ring-1 ring-slate-200 hover:ring-emerald-300 hover:text-emerald-800"}`}>
             {t}
           </button>
         ))}
@@ -169,16 +169,16 @@ function Overview({ students, teachers, admissions, payments, attendance }) {
     <div>
       <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
         {cards.map((c) => (
-          <div key={c.t} className="card"><p className="text-sm text-slate-500">{c.t}</p><p className="mt-1 text-2xl font-extrabold text-emerald-900">{c.v}</p></div>
+          <div key={c.t} className="card card-hover relative overflow-hidden"><span className="absolute inset-x-0 top-0 h-1" style={{ background: "linear-gradient(90deg,#0e7a4f,#d4a017)" }} /><p className="text-[13px] font-bold uppercase tracking-wide text-slate-500">{c.t}</p><p className="mt-1.5 text-[26px] font-extrabold leading-tight text-emerald-950">{c.v}</p></div>
         ))}
       </div>
       <div className="card mt-5">
-        <h3 className="font-bold">Students by Class</h3>
+        <h3 className="text-[17px] font-extrabold">Students by Class</h3>
         <div className="mt-3 space-y-2">
           {byClass.map((x) => (
             <div key={x.c} className="flex items-center gap-3 text-sm">
               <span className="w-20 font-medium">{x.c}</span>
-              <div className="h-5 flex-1 rounded bg-slate-100"><div className="h-5 rounded" style={{ width: (x.n / max) * 100 + "%", background: "linear-gradient(90deg,#0e7a4f,#d4a017)" }} /></div>
+              <div className="h-5 flex-1 overflow-hidden rounded-full bg-slate-100"><div className="h-5 rounded-full transition-all duration-500" style={{ width: (x.n / max) * 100 + "%", background: "linear-gradient(90deg,#0e7a4f,#d4a017)" }} /></div>
               <span className="font-bold">{x.n}</span>
             </div>
           ))}
@@ -207,20 +207,20 @@ function Admissions({ admissions, setAdmissions, students, setStudents, refreshM
   return (
     <div className="space-y-5">
       <div className="card">
-        <h3 className="font-bold">Pending Applications ({pending.length})</h3>
+        <h3 className="text-[17px] font-extrabold">Pending Applications ({pending.length})</h3>
         {pending.map((a) => (
           <div key={a.id} className="mt-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 text-sm">
             <div><p className="font-semibold">{a.studentName} - {a.className}</p><p className="text-slate-500">{a.appNo} | {a.parentName} | {a.mobile} | DOB {a.dob}</p></div>
             <div className="flex gap-2">
-              <button className="rounded-full bg-emerald-600 px-4 py-1.5 font-semibold text-white" onClick={() => decide(a, "Approved")}>Approve</button>
-              <button className="rounded-full bg-red-500 px-4 py-1.5 font-semibold text-white" onClick={() => decide(a, "Rejected")}>Reject</button>
+              <button className="rounded-full bg-emerald-600 px-4 py-2 text-sm font-bold text-white shadow-md shadow-emerald-600/25 transition hover:bg-emerald-700" onClick={() => decide(a, "Approved")}>Approve</button>
+              <button className="rounded-full bg-red-500 px-4 py-2 text-sm font-bold text-white shadow-md shadow-red-500/25 transition hover:bg-red-600" onClick={() => decide(a, "Rejected")}>Reject</button>
             </div>
           </div>
         ))}
         {pending.length === 0 && <p className="mt-2 text-sm text-slate-500">No pending applications.</p>}
       </div>
       <div className="card">
-        <h3 className="font-bold">Merit / Approved List ({merit.length})</h3>
+        <h3 className="text-[17px] font-extrabold">Merit / Approved List ({merit.length})</h3>
         {merit.map((a) => <p key={a.id} className="mt-2 text-sm">{a.appNo} - {a.studentName} ({a.className})</p>)}
         {merit.length === 0 && <p className="mt-2 text-sm text-slate-500">No approved applications yet.</p>}
       </div>
@@ -292,10 +292,10 @@ function StudentsAdmin({ students, setStudents, setPayments, setAttendance, setM
   return (
     <div className="card">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-bold">Students ({students.length})</h3>
+        <h3 className="text-[17px] font-extrabold">Students ({students.length})</h3>
         <div className="flex flex-wrap gap-2">
           <button className="btn-green" onClick={() => setForm({ ...EMPTY_STUDENT })}>+ Add Existing Student</button>
-          <button className="rounded-full bg-slate-700 px-4 py-2 text-sm font-semibold text-white" onClick={() => downloadCSV("students-template.csv", [["name", "class", "roll", "dob", "gender", "fatherName", "motherName", "parentPhone", "parentEmail", "address"]])}>Download Template</button>
+          <button className="rounded-full bg-slate-800 px-4 py-2.5 text-sm font-bold text-white shadow-md transition hover:bg-slate-900" onClick={() => downloadCSV("students-template.csv", [["name", "class", "roll", "dob", "gender", "fatherName", "motherName", "parentPhone", "parentEmail", "address"]])}>Download Template</button>
         </div>
       </div>
       <div className="mt-3 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900">
@@ -416,7 +416,7 @@ function TeachersAdmin({ teachers, setTeachers }) {
   return (
     <div className="card">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-bold">Teachers ({teachers.length})</h3>
+        <h3 className="text-[17px] font-extrabold">Teachers ({teachers.length})</h3>
         <div className="flex gap-2">
           <button className="btn-green" onClick={() => setForm({ ...EMPTY_TEACHER })}>+ Add Teacher</button>
           <label className="cursor-pointer rounded-full bg-slate-700 px-4 py-2 text-sm font-semibold text-white">CSV Import<input type="file" accept=".csv" className="hidden" onChange={importCSV} /></label>
@@ -495,7 +495,7 @@ function TeacherChangePassword() {
   }
   return (
     <div className="card max-w-xl">
-      <h3 className="font-bold">Change My Password</h3>
+      <h3 className="text-[17px] font-extrabold">Change My Password</h3>
       <p className="mt-1 text-sm text-slate-500">Apna password badalne ke liye pehle wala password aur naya password (kam se kam 8 akshar) likhein.</p>
       <form onSubmit={save} className="mt-4 grid gap-3">
         <div><label className="label">Current Password</label><input className="input" type="password" required value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} /></div>
@@ -516,7 +516,7 @@ function Staff({ teachers, salary, setSalary }) {
   }
   return (
     <div className="card">
-      <h3 className="font-bold">Staff Management - Salary ({month}) &amp; Leave</h3>
+      <h3 className="text-[17px] font-extrabold">Staff Management - Salary ({month}) &amp; Leave</h3>
       <p className="mt-1 text-sm text-slate-500">Salary payment status for the current month is saved in the database.</p>
       <table className="mt-3 w-full text-left text-sm">
         <thead><tr className="border-b"><th className="py-2">Teacher</th><th>Subject</th><th>Salary</th><th>Status</th><th>Action</th></tr></thead>
@@ -565,14 +565,14 @@ function Attendance({ isParent, myChildren, students, attendance, setAttendance,
   if (isParent) {
     return (
       <div className="card">
-        <h3 className="font-bold">Attendance Report</h3>
+        <h3 className="text-[17px] font-extrabold">Attendance Report</h3>
         {myChildren.map((s) => <p key={s.id} className="mt-2 text-sm">{s.name} ({s.className}) - Attendance so far: <strong>{pctFor(s.id)}</strong></p>)}
       </div>
     );
   }
   return (
     <div className="card">
-      <h3 className="font-bold">Mark Attendance (tap to toggle Present / Absent)</h3>
+      <h3 className="text-[17px] font-extrabold">Mark Attendance (tap to toggle Present / Absent)</h3>
       <div className="mt-3 flex flex-wrap gap-3">
         <select className="input w-full min-[420px]:w-auto min-[420px]:max-w-[160px]" value={cls} onChange={(e) => setCls(e.target.value)}>{CLASSES.map((c) => <option key={c}>{c}</option>)}</select>
         <input type="date" className="input max-w-[180px]" value={date} onChange={(e) => setDate(e.target.value)} />
@@ -638,7 +638,7 @@ function Fees({ isAdmin, isParent, myChildren, students, payments, setPayments, 
     <div className="space-y-5">
       {(isParent || isAdmin) && (
         <div className="card">
-          <h3 className="font-bold">Pay Fees by UPI</h3>
+          <h3 className="text-[17px] font-extrabold">Pay Fees by UPI</h3>
           <p className="mt-1 text-sm text-slate-500">Pay to the school UPI ID from any UPI app, then enter the amount and 12 digit UTR number here. Direct UPI has 0% charge.</p>
           <form onSubmit={submitPayment} className="mt-3 grid gap-3 sm:grid-cols-4">
             <select className="input" value={form.studentId} onChange={(e) => setForm({ ...form, studentId: e.target.value })} required>
@@ -653,7 +653,7 @@ function Fees({ isAdmin, isParent, myChildren, students, payments, setPayments, 
         </div>
       )}
       <div className="card">
-        <h3 className="font-bold">Payments</h3>
+        <h3 className="text-[17px] font-extrabold">Payments</h3>
         {payments.length === 0 && <p className="mt-2 text-sm text-slate-500">No payments yet.</p>}
         {payments.filter((p) => !isParent || myChildren.some((s) => s.id === p.studentId)).map((p) => {
           const s = students.find((x) => x.id === p.studentId);
@@ -670,7 +670,7 @@ function Fees({ isAdmin, isParent, myChildren, students, payments, setPayments, 
       </div>
       {isAdmin && (
         <div className="card">
-          <h3 className="font-bold">Defaulter List (fees pending)</h3>
+          <h3 className="text-[17px] font-extrabold">Defaulter List (fees pending)</h3>
           <button className="btn-green mt-2" onClick={() => { defaulters.forEach((x) => {
             logMessage(x.s.fatherName, x.s.parentPhone, "Fee Reminder", `Namaste, fee of Rs ${x.due} for ${x.s.name} is pending. Please pay at the earliest. - ${SCHOOL.name}`);
             sendEmailEvent(x.s.parentEmail, x.s.fatherName, "fee_reminder", "Fee Reminder - " + x.s.name + " | A 2 PUBLIC SCHOOL", "Namaste " + x.s.fatherName + ",\n\nThis is a gentle reminder that the fee of " + x.s.name + " (" + x.s.className + ", Roll No. " + x.s.rollNo + ") is pending.\n\nAmount Due: Rs " + x.due + "\n\nPlease pay the fee at the earliest to avoid a late fee. You can pay through UPI from the Fees section of the school portal, or at the school office.\n\nFor any question, please call or WhatsApp us on 6206919573.\n\nWith regards,\nA 2 PUBLIC SCHOOL\nRaja Bazaar, Bailey Road, Patna-800014", { intro: "This is a gentle reminder that the school fee of your child is pending. Please pay the fee at the earliest to avoid a late fee.", rows: [["Student Name", x.s.name], ["Class", x.s.className], ["Roll Number", x.s.rollNo], ["Total Fee", "Rs " + x.total], ["Amount Paid", "Rs " + x.paid], ["Amount Due", "Rs " + x.due]], note: "You can pay through UPI from the Fees section of the school portal, or at the school office. If you have already paid, please ignore this email and share the payment details with the office." });
@@ -681,7 +681,7 @@ function Fees({ isAdmin, isParent, myChildren, students, payments, setPayments, 
         </div>
       )}
       {isParent && myChildren.map((s) => { const d = dueFor(s); return (
-        <div key={s.id} className="card"><h3 className="font-bold">{s.name} - Fee Status</h3>
+        <div key={s.id} className="card"><h3 className="text-[17px] font-extrabold">{s.name} - Fee Status</h3>
           <p className="mt-2 text-sm">Total ₹{d.total} | Paid ₹{d.paid} | Pending ₹{d.due}{d.late ? ` | Late fee on Term 1: ₹${d.late}` : ""}</p></div> ); })}
     </div>
   );
@@ -734,7 +734,7 @@ function Results({ isParent, myChildren, students, marks, setMarks }) {
     return (
       <div className="space-y-5">
         <div className="card no-print">
-          <h3 className="font-bold">My Children - Results</h3>
+          <h3 className="text-[17px] font-extrabold">My Children - Results</h3>
           <p className="mt-2 text-sm text-slate-600">Select the examination to see and download the report card.</p>
           <select className="input mt-3 max-w-[220px]" value={exam} onChange={(e) => setExam(e.target.value)}>{EXAMS.map((x) => <option key={x.id}>{x.name}</option>)}</select>
         </div>
@@ -780,7 +780,7 @@ function Results({ isParent, myChildren, students, marks, setMarks }) {
   return (
     <div className="space-y-5">
       <div className="card">
-        <h3 className="font-bold">Upload Marks (type here, or import an Excel-saved CSV: roll, hindi, english, maths, evs, computer)</h3>
+        <h3 className="text-[17px] font-extrabold">Upload Marks (type here, or import an Excel-saved CSV: roll, hindi, english, maths, evs, computer)</h3>
         <div className="mt-3 flex flex-wrap gap-3">
           <select className="input w-full min-[420px]:w-auto min-[420px]:max-w-[160px]" value={cls} onChange={(e) => setCls(e.target.value)}>{CLASSES.map((c) => <option key={c}>{c}</option>)}</select>
           <select className="input max-w-[200px]" value={exam} onChange={(e) => setExam(e.target.value)}>{EXAMS.map((x) => <option key={x.id}>{x.name}</option>)}</select>
@@ -805,7 +805,7 @@ function Results({ isParent, myChildren, students, marks, setMarks }) {
         </div>
       </div>
       {topper && (
-        <div className="card"><h3 className="font-bold">Topper List - {cls} ({exam})</h3>
+        <div className="card"><h3 className="text-[17px] font-extrabold">Topper List - {cls} ({exam})</h3>
           {withTotals.slice(0, 5).map((x, i) => <p key={x.s.id} className="mt-1.5 text-sm">{i + 1}. {x.s.name} - {x.total} marks</p>)}
         </div>
       )}
@@ -829,7 +829,7 @@ function Notices({ isAdmin, notices, setNotices, students, refreshMessages }) {
     <div className="space-y-5">
       {isAdmin && (
         <form onSubmit={publish} className="card">
-          <h3 className="font-bold">Send Notice in One Click</h3>
+          <h3 className="text-[17px] font-extrabold">Send Notice in One Click</h3>
           <div className="mt-3 grid gap-3">
             <input className="input" placeholder="Notice title, e.g. School Closed Tomorrow" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required />
             <textarea className="input" rows={2} placeholder="Notice details" value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} required />
@@ -839,7 +839,7 @@ function Notices({ isAdmin, notices, setNotices, students, refreshMessages }) {
         </form>
       )}
       <div className="card">
-        <h3 className="font-bold">Notice Board</h3>
+        <h3 className="text-[17px] font-extrabold">Notice Board</h3>
         {notices.map((n) => <div key={n.id} className="mt-2 border-b border-slate-100 pb-2"><p className="font-semibold">{n.title} <span className="text-xs font-normal text-slate-400">{n.date} - {n.audience}</span></p><p className="text-sm text-slate-600">{n.body}</p></div>)}
       </div>
     </div>
@@ -861,7 +861,7 @@ function Homework({ canAdd, homework, setHomework, students, refreshMessages }) 
     <div className="space-y-5">
       {canAdd && (
         <form onSubmit={add} className="card">
-          <h3 className="font-bold">Add Daily Homework</h3>
+          <h3 className="text-[17px] font-extrabold">Add Daily Homework</h3>
           <div className="mt-3 grid gap-3 sm:grid-cols-3">
             <select className="input" value={form.className} onChange={(e) => setForm({ ...form, className: e.target.value })}>{CLASSES.map((c) => <option key={c}>{c}</option>)}</select>
             <select className="input" value={form.subject} onChange={(e) => setForm({ ...form, subject: e.target.value })}>{SUBJECTS.map((s) => <option key={s}>{s}</option>)}</select>
@@ -872,7 +872,7 @@ function Homework({ canAdd, homework, setHomework, students, refreshMessages }) 
         </form>
       )}
       <div className="card">
-        <h3 className="font-bold">Homework List</h3>
+        <h3 className="text-[17px] font-extrabold">Homework List</h3>
         {homework.map((h) => <p key={h.id} className="mt-2 border-b border-slate-100 pb-2 text-sm"><strong>{h.className} - {h.subject}</strong> ({h.date}): {h.text}{h.fileName ? ` - File: ${h.fileName}` : ""}</p>)}
         {homework.length === 0 && <p className="mt-2 text-sm text-slate-500">No homework yet.</p>}
       </div>
@@ -884,7 +884,7 @@ function TimetableView() {
   const [cls, setCls] = useState("Class 1");
   return (
     <div className="card">
-      <h3 className="font-bold">Class Timetable</h3>
+      <h3 className="text-[17px] font-extrabold">Class Timetable</h3>
       <select className="input mt-3 max-w-[180px]" value={cls} onChange={(e) => setCls(e.target.value)}>{CLASSES.map((c) => <option key={c}>{c}</option>)}</select>
       <table className="mt-4 w-full text-left text-sm">
         <thead><tr className="border-b"><th className="py-2">Day</th><th>Period 1</th><th>Period 2</th><th>Period 3</th><th>Period 4</th><th>Period 5</th></tr></thead>
@@ -917,7 +917,7 @@ function Transport({ students, showAll, busRoutes, setBusRoutes, isAdmin }) {
       {busRoutes.map((r) => (
         <div key={r.id} className="card">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="font-bold">{r.route} - Bus {r.busNo}</h3>
+            <h3 className="text-[17px] font-extrabold">{r.route} - Bus {r.busNo}</h3>
             {showAll && <button className="btn-green" onClick={() => advance(r)}>Bus Reached Next Stop</button>}
           </div>
           <p className="mt-1 text-sm text-slate-500">Driver: {r.driver} ({r.driverPhone})</p>
@@ -943,7 +943,7 @@ function AddBusRoute({ busRoutes, setBusRoutes }) {
   }
   return (
     <form onSubmit={add} className="card">
-      <h3 className="font-bold">Add Bus Route</h3>
+      <h3 className="text-[17px] font-extrabold">Add Bus Route</h3>
       <div className="mt-3 grid gap-3 sm:grid-cols-3">
         <input className="input" placeholder="Route name" required value={form.route} onChange={(e) => setForm({ ...form, route: e.target.value })} />
         <input className="input" placeholder="Driver name" value={form.driver} onChange={(e) => setForm({ ...form, driver: e.target.value })} />
@@ -1034,7 +1034,7 @@ function Exams({ students }) {
   return (
     <div className="space-y-5">
       <div className="card">
-        <h3 className="font-bold">Exam Management</h3>
+        <h3 className="text-[17px] font-extrabold">Exam Management</h3>
         <table className="mt-3 w-full text-left text-sm">
           <thead><tr className="border-b"><th className="py-2">Exam</th><th>Start</th><th>End</th></tr></thead>
           <tbody>{EXAMS.map((x) => <tr key={x.id} className="border-b border-slate-100"><td className="py-2 font-medium">{x.name}</td><td>{x.start || "To be announced"}</td><td>{x.end || "To be announced"}</td></tr>)}</tbody>
@@ -1043,7 +1043,7 @@ function Exams({ students }) {
       </div>
 
       <div className="card">
-        <h3 className="font-bold">Examination Date Sheet</h3>
+        <h3 className="text-[17px] font-extrabold">Examination Date Sheet</h3>
         <p className="mt-1 text-sm text-slate-500">Select the examination and class, enter the date and time of every subject, save it, and email it to parents.</p>
         <div className="mt-3 flex flex-wrap gap-3">
           <select className="input max-w-[220px]" value={exam} onChange={(e) => setExam(e.target.value)}>{EXAMS.map((x) => <option key={x.id}>{x.name}</option>)}</select>
@@ -1093,7 +1093,7 @@ function Library({ students, issues, setIssues, books, setBooks, refreshMessages
   return (
     <div className="space-y-5">
       <div className="card">
-        <h3 className="font-bold">Library - Issue a Book</h3>
+        <h3 className="text-[17px] font-extrabold">Library - Issue a Book</h3>
         {books.length === 0 && <p className="mt-2 text-sm text-slate-500">No books added yet. Add the first book below.</p>}
         <AddBook books={books} setBooks={setBooks} />
         <form onSubmit={issue} className="mt-3 flex flex-wrap gap-3">
@@ -1104,7 +1104,7 @@ function Library({ students, issues, setIssues, books, setBooks, refreshMessages
         </form>
       </div>
       <div className="card">
-        <h3 className="font-bold">Issue / Return Records</h3>
+        <h3 className="text-[17px] font-extrabold">Issue / Return Records</h3>
         {issues.map((i) => {
           const b = books.find((x) => x.id === i.bookId);
           const s = students.find((x) => x.id === i.studentId);
@@ -1141,7 +1141,7 @@ function AddBook({ books, setBooks }) {
 function Messages({ messages }) {
   return (
     <div className="card">
-      <h3 className="font-bold">Messages Outbox (WhatsApp / SMS Log)</h3>
+      <h3 className="text-[17px] font-extrabold">Messages Outbox (WhatsApp / SMS Log)</h3>
       <p className="mt-1 text-sm text-slate-500">
         WhatsApp messages are recorded here; no WhatsApp API is connected yet, so they do not reach phones.
         Automatic email (admission, fees, absent, result) is sent separately to the parent email address.
@@ -1170,7 +1170,7 @@ function Leave({ myChildren, refreshMessages }) {
   }
   return (
     <form onSubmit={apply} className="card max-w-xl">
-      <h3 className="font-bold">Leave Application</h3>
+      <h3 className="text-[17px] font-extrabold">Leave Application</h3>
       <div className="mt-3 grid gap-3">
         <select className="input" value={form.studentId} onChange={(e) => setForm({ ...form, studentId: e.target.value })} required><option value="">Select Child</option>{myChildren.map((s) => <option key={s.id} value={s.id}>{s.name} - {s.className}</option>)}</select>
         <div className="flex gap-3"><input type="date" className="input" value={form.from} onChange={(e) => setForm({ ...form, from: e.target.value })} required /><input type="date" className="input" value={form.to} onChange={(e) => setForm({ ...form, to: e.target.value })} required /></div>
