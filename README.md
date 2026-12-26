@@ -90,11 +90,30 @@ Add these in Vercel > Project > Settings > Environment Variables (and in
 
 | Role | Login |
 | ---- | ----- |
-| Admin | Password set in `ADMIN_PASSWORD` |
+| Admin | Password set from **Admin Dashboard - My Password** (before that, `ADMIN_PASSWORD` from Vercel) |
 | Teacher | Type own name + own password set by the admin (shared `TEACHER_PASSWORD` only until own password is set) |
 | Parent / Student | Registered parent mobile number + the password the parent set themselves |
 
 Passwords are never shown on the website. Keep them private.
+
+**Admin password:** The admin can change the password from
+**Admin Dashboard - My Password** (current password + new password, at
+least 8 characters). Only a secure hash is saved in MongoDB
+(`admin_account` collection) - never the plain password. Once the
+dashboard password is set, it is the login password and the old Vercel
+`ADMIN_PASSWORD` no longer works on its own. Five wrong attempts lock
+the admin login for 15 minutes.
+
+Both routes keep working: the dashboard is the main way to change the
+password. The Vercel route works before the first dashboard change, and
+as recovery afterwards - if the owner changes `ADMIN_PASSWORD` in
+Vercel (Settings - Environment Variables) and redeploys, the website
+detects the change, accepts the new Vercel password once, and clears
+the dashboard password, so the new Vercel password becomes the login
+password. Only someone with access to the Vercel project can do this.
+As a last resort, the owner can also delete the single document in the
+MongoDB `admin_account` collection to fall back to the Vercel
+`ADMIN_PASSWORD`.
 
 **Teacher password:** The admin sets a separate password for every teacher
 from **Admin Dashboard - Teachers - Set Password** (at least 8 characters)
