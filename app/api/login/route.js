@@ -1,6 +1,12 @@
 import { NextResponse } from "next/server";
 import { getDb } from "../../../lib/db";
-import { makeToken } from "../../../lib/auth";
+import { makeToken, sessionCookie } from "../../../lib/auth";
+import {
+  normalizePhone,
+  verifyPassword,
+  LOGIN_MAX_FAILURES,
+  LOGIN_LOCK_MS,
+} from "../../../lib/parentAuth.mjs";
 
 export const dynamic = "force-dynamic";
 
@@ -28,15 +34,48 @@ export async function POST(req) {
     if (!t) return NextResponse.json({ error: "Please select your name from the teacher list. If the list is empty, the admin must add teachers first." }, { status: 400 });
     session = { role: "teacher", name: t.name, teacherId: t.id };
   } else {
-    // Parent / student: registered parent mobile number
-    const clean = String(phone || "").replace(/\D/g, "").slice(-10);
-    if (clean.length !== 10) return NextResponse.json({ error: "Enter a correct 10 digit mobile number." }, { status: 400 });
+    // Parent / student: registered mobile number + the password the
+    // parent set themselves. Mobile number alone never opens login.
+    const clean = normalizePhone(phone);
+    if (clean.length !== 10 || !password) {
+      return NextResponse.json({ error: "Enter your registered mobile number and password." }, { status: 400 });
+    }
     const db = await getDb();
     if (!db) return NextResponse.json({ error: "Database is not connected yet. Add MONGODB_URI and redeploy." }, { status: 503 });
-    const students = await db.collection("students").find({ parentPhone: clean }).toArray();
-    if (students.length === 0) {
-      return NextResponse.json({ error: "This mobile number is not registered with any student. Please use the number given to the school office." }, { status: 401 });
+    const account = await db.collection("parent_accounts").findOne({ _id: clean });
+    const wrong = () =>
+      NextResponse.json(
+        { error: "Mobile number or password is wrong. First time here? Tap \"First time? Set your password\" below. Forgot your password? Tap \"Forgot password?\"." },
+        { status: 401 }
+      );
+    if (!account) return wrong();
+    if (account.lockedUntil && new Date(account.lockedUntil).getTime() > Date.now()) {
+      return NextResponse.json(
+        { error: "Too many wrong attempts. Please wait 15 minutes, or use \"Forgot password?\" to set a new password." },
+        { status: 429 }
+      );
     }
+    if (!verifyPassword(password, account.passwordHash)) {
+      const failures = (account.failedLogins || 0) + 1;
+      await db.collection("parent_accounts").updateOne(
+        { _id: clean },
+        {
+          $set: {
+            failedLogins: failures >= LOGIN_MAX_FAILURES ? 0 : failures,
+            lockedUntil: failures >= LOGIN_MAX_FAILURES ? new Date(Date.now() + LOGIN_LOCK_MS) : null,
+          },
+        }
+      );
+      return wrong();
+    }
+    const students = (await db.collection("students").find({}).toArray()).filter(
+      (s) => normalizePhone(s.parentPhone) === clean
+    );
+    if (students.length === 0) return wrong();
+    await db.collection("parent_accounts").updateOne(
+      { _id: clean },
+      { $set: { failedLogins: 0, lockedUntil: null, lastLoginAt: new Date() } }
+    );
     session = {
       role: "parent",
       name: students[0].fatherName || "Parent",
@@ -46,12 +85,7 @@ export async function POST(req) {
   }
 
   const res = NextResponse.json({ ok: true, session });
-  res.cookies.set("a2ps_auth", makeToken(session), {
-    httpOnly: true,
-    sameSite: "lax",
-    path: "/",
-    maxAge: 60 * 60 * 24 * 7,
-  });
+  res.cookies.set("a2ps_auth", makeToken(session), sessionCookie(session));
   return res;
 }
 
