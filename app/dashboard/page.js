@@ -73,7 +73,7 @@ export default function Dashboard() {
   const TABS = isAdmin
     ? ["overview", "admissions", "students", "teachers", "attendance", "fees", "results", "notices", "homework", "transport", "exams", "library", "staff", "messages"]
     : isTeacher
-    ? ["attendance", "homework", "results", "notices", "timetable"]
+    ? ["attendance", "homework", "results", "notices", "timetable", "my password"]
     : ["my children", "fees", "attendance", "homework", "notices", "transport", "leave"];
 
   return (
@@ -124,6 +124,7 @@ export default function Dashboard() {
           <Homework canAdd={!isParent} homework={homework} setHomework={setHomework} students={students} refreshMessages={refreshMessages} />
         )}
         {tab === "timetable" && <TimetableView />}
+        {tab === "my password" && isTeacher && <TeacherChangePassword />}
         {tab === "transport" && <Transport students={isParent ? myChildren : students} showAll={!isParent} busRoutes={busRoutes} setBusRoutes={setBusRoutes} isAdmin={isAdmin} />}
         {tab === "exams" && isAdmin && <Exams students={students} />}
         {tab === "library" && isAdmin && <Library students={students} issues={issues} setIssues={setIssues} books={books} setBooks={setBooks} refreshMessages={refreshMessages} />}
@@ -354,6 +355,48 @@ const EMPTY_TEACHER = { name: "", subject: "", classIncharge: "", phone: "", sal
 function TeachersAdmin({ teachers, setTeachers }) {
   const [form, setForm] = useState(null);
   const [msg, setMsg] = useState("");
+  const [teacherPasswords, setTeacherPasswords] = useState({});
+  const [passwordFor, setPasswordFor] = useState(null);
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+
+  useEffect(() => {
+    fetch("/api/teacher-accounts")
+      .then((r) => (r.ok ? r.json() : []))
+      .then((rows) => {
+        const map = {};
+        (rows || []).forEach((r) => (map[String(r.teacherId)] = r.passwordSet));
+        setTeacherPasswords(map);
+      })
+      .catch(() => setTeacherPasswords({}));
+  }, []);
+
+  async function saveTeacherPassword(e) {
+    e.preventDefault();
+    if (newPassword.length < 8) return alert("Password must be at least 8 characters.");
+    if (newPassword !== confirmPassword) return alert("Both passwords do not match. Please type the same password again.");
+    const res = await fetch("/api/teacher-accounts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ teacherId: passwordFor.id, password: newPassword }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) return alert(data.error || "Could not set the password.");
+    setTeacherPasswords({ ...teacherPasswords, [String(passwordFor.id)]: true });
+    setPasswordFor(null);
+    setNewPassword("");
+    setConfirmPassword("");
+    alert(data.message);
+  }
+
+  async function removeTeacherPassword(teacher) {
+    if (!confirm("Remove the own password of " + teacher.name + "? This teacher will use the shared teacher password until you set a new own password.")) return;
+    const res = await fetch("/api/teacher-accounts?teacherId=" + encodeURIComponent(teacher.id), { method: "DELETE" });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) return alert(data.error || "Could not remove the password.");
+    setTeacherPasswords({ ...teacherPasswords, [String(teacher.id)]: false });
+    alert(data.message);
+  }
   function saveForm(e) {
     e.preventDefault();
     if (form.id) setTeachers(teachers.map((t) => (t.id === form.id ? form : t)));
@@ -380,6 +423,7 @@ function TeachersAdmin({ teachers, setTeachers }) {
         </div>
       </div>
       <p className="mt-2 text-sm text-slate-500">CSV columns: name, subject, classIncharge, phone, salary. {msg}</p>
+      <p className="mt-1 text-sm text-slate-500">Har teacher ka alag password set karne ke liye <b>Set Password</b> dabayein aur password teacher ko bata dein. Jiska password set nahi hai, woh shared teacher password se login karega.</p>
       {form && (
         <form onSubmit={saveForm} className="mt-4 grid gap-3 rounded-xl border p-4 sm:grid-cols-3">
           <div><label className="label">Name</label><input className="input" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
@@ -393,15 +437,31 @@ function TeachersAdmin({ teachers, setTeachers }) {
           </div>
         </form>
       )}
+      {passwordFor && (
+        <form onSubmit={saveTeacherPassword} className="mt-4 grid gap-3 rounded-xl border p-4 sm:grid-cols-3">
+          <div className="sm:col-span-3"><b>Set password for {passwordFor.name}</b><p className="text-sm text-slate-500">Kam se kam 8 akshar. Password save hone ke baad kisi ko dikhega nahi, isliye teacher ko yahi password bata dein.</p></div>
+          <div><label className="label">New Password</label><input className="input" type="password" required minLength={8} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} /></div>
+          <div><label className="label">Confirm Password</label><input className="input" type="password" required minLength={8} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} /></div>
+          <div className="flex items-end gap-2">
+            <button className="btn-gold" type="submit">Save Password</button>
+            <button type="button" className="rounded-full bg-slate-200 px-4 py-2 font-semibold" onClick={() => { setPasswordFor(null); setNewPassword(""); setConfirmPassword(""); }}>Cancel</button>
+          </div>
+        </form>
+      )}
       <div className="mt-3 overflow-x-auto">
         <table className="w-full text-left text-sm">
-          <thead><tr className="border-b"><th className="py-2">Name</th><th>Subject</th><th>In-charge</th><th>Phone</th><th>Salary</th><th>Action</th></tr></thead>
+          <thead><tr className="border-b"><th className="py-2">Name</th><th>Subject</th><th>In-charge</th><th>Phone</th><th>Salary</th><th>Password</th><th>Action</th></tr></thead>
           <tbody>
             {teachers.map((t) => (
               <tr key={t.id} className="border-b border-slate-100">
                 <td className="py-2 font-medium">{t.name}</td><td>{t.subject}</td><td>{t.classIncharge || "-"}</td><td>{t.phone}</td><td>₹{t.salary}</td>
+                <td>{teacherPasswords[String(t.id)] ? <span className="font-semibold text-emerald-700">Set</span> : <span className="text-slate-500">Not set</span>}</td>
                 <td className="whitespace-nowrap">
                   <button className="mr-2 font-semibold text-emerald-700" onClick={() => setForm(t)}>Edit</button>
+                  <button className="mr-2 font-semibold text-blue-700" onClick={() => { setPasswordFor(t); setNewPassword(""); setConfirmPassword(""); }}>{teacherPasswords[String(t.id)] ? "Reset Password" : "Set Password"}</button>
+                  {teacherPasswords[String(t.id)] && (
+                    <button className="mr-2 font-semibold text-amber-600" onClick={() => removeTeacherPassword(t)}>Remove</button>
+                  )}
                   <button className="font-semibold text-red-500" onClick={() => confirm("Delete this teacher?") && setTeachers(teachers.filter((x) => x.id !== t.id))}>Delete</button>
                 </td>
               </tr>
@@ -409,6 +469,40 @@ function TeachersAdmin({ teachers, setTeachers }) {
           </tbody>
         </table>
       </div>
+    </div>
+  );
+}
+
+function TeacherChangePassword() {
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  async function save(e) {
+    e.preventDefault();
+    if (newPassword.length < 8) return alert("New password must be at least 8 characters.");
+    if (newPassword !== confirmPassword) return alert("Both new passwords do not match. Please type the same password again.");
+    const res = await fetch("/api/teacher-accounts", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ currentPassword, newPassword }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) return alert(data.error || "Could not change the password.");
+    setCurrentPassword("");
+    setNewPassword("");
+    setConfirmPassword("");
+    alert(data.message);
+  }
+  return (
+    <div className="card max-w-xl">
+      <h3 className="font-bold">Change My Password</h3>
+      <p className="mt-1 text-sm text-slate-500">Apna password badalne ke liye pehle wala password aur naya password (kam se kam 8 akshar) likhein.</p>
+      <form onSubmit={save} className="mt-4 grid gap-3">
+        <div><label className="label">Current Password</label><input className="input" type="password" required value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} /></div>
+        <div><label className="label">New Password</label><input className="input" type="password" required minLength={8} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} /></div>
+        <div><label className="label">Confirm New Password</label><input className="input" type="password" required minLength={8} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} /></div>
+        <button className="btn-gold" type="submit">Change Password</button>
+      </form>
     </div>
   );
 }
