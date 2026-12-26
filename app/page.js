@@ -70,6 +70,29 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* School life */}
+      <section className="mt-8">
+        <h2 className="text-xl font-extrabold text-emerald-900">School Life</h2>
+        <p className="mt-1 text-sm text-slate-500">Learning, reading and creativity - every day at {SCHOOL.name}.</p>
+        <div className="mt-4 grid gap-4 sm:grid-cols-3">
+          {[
+            { src: "/images/classroom-teacher.webp", t: "Classroom Learning", d: "Caring teachers guide every child step by step.", alt: "Teacher teaching young students in a bright classroom" },
+            { src: "/images/library-reading.webp", t: "Library Reading", d: "Story books build a love for reading from an early age.", alt: "Children reading story books in the school library" },
+            { src: "/images/art-craft.webp", t: "Art and Craft", d: "Drawing, colouring and craft make learning joyful.", alt: "Children enjoying art and craft activity with colours" },
+          ].map((c) => (
+            <div key={c.t} className="card overflow-hidden !p-0">
+              <div className="relative h-44">
+                <Image src={c.src} alt={c.alt} fill loading="lazy" sizes="(max-width: 640px) 100vw, 400px" className="object-cover" />
+              </div>
+              <div className="p-4">
+                <p className="font-bold text-emerald-900">{c.t}</p>
+                <p className="mt-1 text-sm text-slate-500">{c.d}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
       <div className="mt-8 grid gap-6 md:grid-cols-2">
         {/* Principal message */}
         <section className="card">
