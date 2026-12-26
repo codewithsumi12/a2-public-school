@@ -81,7 +81,7 @@ Add these in Vercel > Project > Settings > Environment Variables (and in
 | `MONGODB_URI` | MongoDB Atlas connection string |
 | `MONGODB_DB` | Database name, for example `a2_public_school` |
 | `ADMIN_PASSWORD` | Password for the admin login (choose a strong one) |
-| `TEACHER_PASSWORD` | Password for the teacher login |
+| `TEACHER_PASSWORD` | Shared teacher password, used only by teachers whose own password is not set yet |
 | `SESSION_SECRET` | Any long random text, used to sign login sessions |
 | `BREVO_API_KEY` | Brevo API key for automatic email |
 | `NEXT_PUBLIC_SCHOOL_UPI_ID` | School UPI ID for direct fee payment (optional) |
@@ -91,10 +91,23 @@ Add these in Vercel > Project > Settings > Environment Variables (and in
 | Role | Login |
 | ---- | ----- |
 | Admin | Password set in `ADMIN_PASSWORD` |
-| Teacher | Select name from the teacher list + password set in `TEACHER_PASSWORD` |
+| Teacher | Type own name + own password set by the admin (shared `TEACHER_PASSWORD` only until own password is set) |
 | Parent / Student | Registered parent mobile number + the password the parent set themselves |
 
 Passwords are never shown on the website. Keep them private.
+
+**Teacher password:** The admin sets a separate password for every teacher
+from **Admin Dashboard - Teachers - Set Password** (at least 8 characters)
+and tells that password to the teacher. Only a secure hash is saved in
+MongoDB (`teacher_accounts` collection) - never the plain password, and
+nobody, including the admin, can see it later. Once a teacher's own
+password is set, the shared `TEACHER_PASSWORD` no longer works for that
+teacher. Teachers whose own password is not set yet can still login with
+the shared password. Five wrong attempts lock the teacher login for 15
+minutes. The admin can reset or remove a teacher's password from the same
+Teachers page, and a teacher can change their own password after login
+from **My Password**. Removing a teacher's own password makes that teacher
+fall back to the shared password until a new own password is set.
 
 **Parent password:** First time, the parent taps **First time? Set your
 password** on the Login page, enters the mobile number and email given to
