@@ -21,7 +21,7 @@ export default function HomePage() {
         <span className="inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-extrabold tracking-wide shadow-lg shadow-black/20" style={{ background: "linear-gradient(135deg,#e9b949,#d4a017)", color: "#231a00" }}>
           <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-800" /> Admissions Open {SCHOOL.session}
         </span>
-        <h1 className="mt-5 text-[30px] font-extrabold leading-[1.12] text-white sm:text-[54px]">{SCHOOL.name}</h1>
+        <h1 className="mt-5 text-[30px] font-extrabold leading-[1.12] sm:text-[54px]" style={{ color: "#ffffff", textShadow: "0 2px 14px rgba(0,0,0,0.35)" }}>{SCHOOL.name}</h1>
         <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-emerald-50/95 sm:text-[17px]">{SCHOOL.tagline}. Admission, fees, attendance, results and notices - everything online for parents, for classes Nursery to Class 5.</p>
         <div className="mt-7 flex flex-col gap-3 min-[420px]:flex-row min-[420px]:flex-wrap">
           <Link href="/admission" className="btn-gold">Apply for Admission</Link>

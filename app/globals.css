@@ -33,6 +33,9 @@ h1, h2, h3, .font-display {
   letter-spacing: -0.015em;
   color: var(--navy);
 }
+/* Headings on dark (navy/green) backgrounds stay white */
+.text-white h1, .text-white h2, .text-white h3,
+h1.text-white, h2.text-white, h3.text-white { color: #fff; }
 ::selection { background: rgba(212,160,23,.35); }
 img { max-width: 100%; }
 * { box-sizing: border-box; }
