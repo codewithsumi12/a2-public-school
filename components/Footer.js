@@ -29,7 +29,7 @@ export default function Footer() {
       </div>
       <div className="border-t border-white/20 py-3 text-center text-xs text-emerald-100">
         © {SCHOOL.session} {SCHOOL.name}. All rights reserved.
-        <span className="mt-1 block text-white/70">Designed &amp; Developed by Suman Kumar Paswan</span>
+        <span className="mt-1 block text-[7px] leading-tight text-white/60">Designed &amp; Developed by Suman Kumar Paswan</span>
       </div>
     </footer>
   );

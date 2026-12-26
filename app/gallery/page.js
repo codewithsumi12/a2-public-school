@@ -22,7 +22,6 @@ export default function GalleryPage() {
           <div key={g.t} className="card overflow-hidden !p-0">
             <div className="relative h-48">
               <Image src={g.src} alt={g.alt} fill loading="lazy" sizes="(max-width: 640px) 100vw, 400px" className={"object-cover " + g.pos} />
-              <span className="pointer-events-none absolute bottom-2 right-2 rounded bg-black/35 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-white/85">Suman Kumar Paswan</span>
             </div>
             <div className="p-4">
               <p className="font-bold text-emerald-900">{g.t}</p>
