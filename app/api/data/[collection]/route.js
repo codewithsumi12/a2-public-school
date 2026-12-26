@@ -5,7 +5,7 @@ import { sendSchoolEmail } from "../../../../lib/email";
 
 export const dynamic = "force-dynamic";
 
-const PUBLIC_READ = ["notices", "settings", "feeStructure", "teachers"];
+const PUBLIC_READ = ["notices", "settings", "feeStructure"];
 
 function setupError() {
   return NextResponse.json(

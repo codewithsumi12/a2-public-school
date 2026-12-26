@@ -11,7 +11,7 @@ import {
 export const dynamic = "force-dynamic";
 
 export async function POST(req) {
-  const { role, password, phone, teacherId } = await req.json();
+  const { role, password, phone, teacherName } = await req.json();
   let session = null;
 
   if (role === "admin") {
@@ -30,8 +30,9 @@ export async function POST(req) {
     const db = await getDb();
     if (!db) return NextResponse.json({ error: "Database is not connected yet. Add MONGODB_URI and redeploy." }, { status: 503 });
     const teachers = await db.collection("teachers").find({}).toArray();
-    const t = teachers.find((x) => String(x.id) === String(teacherId));
-    if (!t) return NextResponse.json({ error: "Please select your name from the teacher list. If the list is empty, the admin must add teachers first." }, { status: 400 });
+    const cleanName = String(teacherName || "").trim().toLowerCase().replace(/\s+/g, " ");
+    const t = teachers.find((x) => String(x.name || "").trim().toLowerCase().replace(/\s+/g, " ") === cleanName);
+    if (!t) return NextResponse.json({ error: "Name or password is wrong. Please type your name exactly as given to the school office." }, { status: 401 });
     session = { role: "teacher", name: t.name, teacherId: t.id };
   } else {
     // Parent / student: registered mobile number + the password the

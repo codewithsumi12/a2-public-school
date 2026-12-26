@@ -21,7 +21,7 @@ export default function ContactPage() {
         <h2 className="text-lg font-bold">How to Reach</h2>
         <p className="mt-3 text-slate-600">
           The school is on Bailey Road near Raja Bazaar, easy to reach by auto, bus and school transport.
-          Bus routes and stops are listed for parents in the parent login under Transport.
+          Bus routes and stops are listed after login under Transport.
         </p>
         <h2 className="mt-6 text-lg font-bold">For Admission</h2>
         <p className="mt-2 text-slate-600">Fill the online admission form - you will get an Application Number instantly. For any help, call the office number above.</p>

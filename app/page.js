@@ -25,7 +25,7 @@ export default function HomePage() {
         <p className="mt-3 max-w-xl text-emerald-50">{SCHOOL.tagline}. Admission, fees, attendance, results and notices - everything online for parents, for classes Nursery to Class 5.</p>
         <div className="mt-6 flex flex-wrap gap-3">
           <Link href="/admission" className="btn-gold">Apply for Admission</Link>
-          <Link href="/login" className="rounded-full border border-white/70 px-5 py-2.5 font-semibold text-white">Parent Login</Link>
+          <Link href="/login" className="rounded-full border border-white/70 px-5 py-2.5 font-semibold text-white">Login</Link>
         </div>
         <div className="mt-8 grid max-w-lg grid-cols-3 gap-3 text-center">
           <div className="rounded-2xl bg-white/10 p-3 backdrop-blur-sm"><p className="text-2xl font-extrabold">7</p><p className="text-xs">Classes (Nursery-5)</p></div>
@@ -41,7 +41,7 @@ export default function HomePage() {
           { href: "/admission", t: "Online Admission", d: "Apply in 2 minutes" },
           { href: "/fees", t: "Pay Fees", d: "UPI payment + receipt" },
           { href: "/notices", t: "Notice Board", d: "Latest school notices" },
-          { href: "/login", t: "Parent Login", d: "Result, fees, homework, attendance" },
+          { href: "/login", t: "Login", d: "Result, fees, homework, attendance" },
         ].map((c) => (
           <Link key={c.href} href={c.href} className="card hover:shadow-lg">
             <p className="font-bold text-emerald-900">{c.t}</p>
