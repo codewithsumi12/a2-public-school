@@ -18,12 +18,6 @@ export default function Header() {
   const isActive = (href) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
   return (
     <header className="no-print sticky top-0 z-40 shadow-lg shadow-emerald-950/20" style={{ background: "linear-gradient(100deg,#0b2a4a 0%,#0d3d5c 45%,#0e7a4f 115%)" }}>
-      <div className="hidden border-b border-white/10 bg-black/15 sm:block">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-1.5 text-[12px] font-medium text-emerald-50/90">
-          <span>{SCHOOL.address}</span>
-          <span>Phone / WhatsApp: <a className="font-bold text-white hover:text-amber-300" href={"tel:+91" + SCHOOL.phone}>{SCHOOL.phone}</a></span>
-        </div>
-      </div>
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex items-center justify-between gap-3 py-3 sm:py-3.5">
           <Link href="/" className="flex min-w-0 items-center gap-3">
