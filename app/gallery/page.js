@@ -4,12 +4,12 @@ import { SCHOOL } from "../../lib/data";
 export const metadata = { title: "Gallery - " + SCHOOL.name };
 
 const ITEMS = [
-  { t: "Happy Students", d: "Smiling students with school bags and books", src: "/images/happy-students.webp", pos: "object-top", alt: "Happy students of A 2 PUBLIC SCHOOL with school bags, books and pencils" },
-  { t: "Classroom Learning", d: "Caring teachers guide every child", src: "/images/classroom-teacher.webp", pos: "object-[20%_15%]", alt: "Teacher teaching young students in a bright classroom" },
-  { t: "Library Reading", d: "Story books and good reading habits", src: "/images/library-reading.webp", pos: "object-top", alt: "Children reading story books in the school library" },
-  { t: "Art and Craft", d: "Drawing, colouring and craft activities", src: "/images/art-craft.webp", pos: "object-top", alt: "Children enjoying art and craft activity with colours" },
-  { t: "Sports and Play", d: "Games and physical activities for healthy growth", src: "/images/playground-sports.webp", pos: "object-top", alt: "Children playing sports in the school playground" },
-  { t: "Books and Pencils", d: "Colourful books, pencils and learning tools", src: "/images/learning-items.webp", pos: "object-top", alt: "School books, pencils, crayons, school bag and alphabet blocks" },
+  { t: "Happy Students", d: "Smiling students with school bags and books", src: "/images/happy-students.webp", pos: "object-[85%_center]", alt: "Happy students of A 2 PUBLIC SCHOOL with school bags, books and pencils" },
+  { t: "Classroom Learning", d: "Caring teachers guide every child", src: "/images/classroom-teacher.webp", pos: "object-[20%_30%]", alt: "Teacher teaching young students in a bright classroom" },
+  { t: "Library Reading", d: "Story books and good reading habits", src: "/images/library-reading.webp", pos: "object-[center_65%]", alt: "Children reading story books in the school library" },
+  { t: "Art and Craft", d: "Drawing, colouring and craft activities", src: "/images/art-craft.webp", pos: "object-[center_60%]", alt: "Children enjoying art and craft activity with colours" },
+  { t: "Sports and Play", d: "Games and physical activities for healthy growth", src: "/images/playground-sports.webp", pos: "object-[center_60%]", alt: "Children playing sports in the school playground" },
+  { t: "Books and Pencils", d: "Colourful books, pencils and learning tools", src: "/images/learning-items.webp", pos: "object-center", alt: "School books, pencils, crayons, school bag and alphabet blocks" },
 ];
 
 export default function GalleryPage() {
@@ -20,7 +20,7 @@ export default function GalleryPage() {
       <div className="mt-5 grid gap-4 sm:grid-cols-2 md:grid-cols-3">
         {ITEMS.map((g) => (
           <div key={g.t} className="card overflow-hidden !p-0">
-            <div className="relative h-48">
+            <div className="relative aspect-[4/3]">
               <Image src={g.src} alt={g.alt} fill loading="lazy" sizes="(max-width: 640px) 100vw, 400px" className={"object-cover " + g.pos} />
             </div>
             <div className="p-4">

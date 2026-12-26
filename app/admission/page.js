@@ -57,7 +57,7 @@ export default function AdmissionPage() {
   return (
     <div className="card mx-auto max-w-2xl">
       <div className="relative mb-5 h-40 overflow-hidden rounded-2xl sm:h-48">
-        <Image src="/images/playground-sports.webp" alt="Children playing sports in the school playground" fill loading="lazy" sizes="(max-width: 768px) 100vw, 700px" className="object-cover" />
+        <Image src="/images/playground-sports.webp" alt="Children playing sports in the school playground" fill loading="lazy" sizes="(max-width: 768px) 100vw, 700px" className="object-cover object-[center_60%]" />
         <div className="absolute inset-0" style={{ background: "linear-gradient(90deg, rgba(11,42,74,0.72), rgba(14,122,79,0.15))" }} />
         <p className="absolute bottom-3 left-4 text-lg font-extrabold text-white">Admissions Open {SCHOOL.session}</p>
       </div>

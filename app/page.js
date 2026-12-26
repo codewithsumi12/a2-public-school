@@ -15,7 +15,7 @@ export default function HomePage() {
     <div>
       {/* Hero */}
       <section className="relative overflow-hidden rounded-3xl px-5 py-10 sm:px-10 sm:py-12 text-white sm:px-10" style={{ background: "linear-gradient(120deg,#0b2a4a 40%,#0e7a4f)" }}>
-        <Image src="/images/happy-students.webp" alt="Happy students of A 2 PUBLIC SCHOOL with school bags, books and pencils" fill priority sizes="(max-width: 768px) 100vw, 1200px" className="object-cover object-right" />
+        <Image src="/images/happy-students.webp" alt="Happy students of A 2 PUBLIC SCHOOL with school bags, books and pencils" fill priority sizes="(max-width: 768px) 100vw, 1200px" className="object-cover object-[85%_center]" />
         <div className="absolute inset-0" style={{ background: "linear-gradient(90deg, rgba(11,42,74,0.96) 0%, rgba(11,42,74,0.88) 42%, rgba(14,122,79,0.35) 72%, rgba(14,122,79,0.08) 100%)" }} />
         <div className="relative max-w-2xl">
         <span className="inline-block rounded-full px-3 py-1 text-xs font-bold" style={{ background: "#d4a017", color: "#231a00" }}>
@@ -25,7 +25,7 @@ export default function HomePage() {
         <p className="mt-3 max-w-xl text-emerald-50">{SCHOOL.tagline}. Admission, fees, attendance, results and notices - everything online for parents, for classes Nursery to Class 5.</p>
         <div className="mt-6 flex flex-wrap gap-3">
           <Link href="/admission" className="btn-gold">Apply for Admission</Link>
-          <Link href="/results" className="rounded-full border border-white/70 px-5 py-2.5 font-semibold text-white">Download Report Card</Link>
+          <Link href="/login" className="rounded-full border border-white/70 px-5 py-2.5 font-semibold text-white">Parent Login</Link>
         </div>
         <div className="mt-8 grid max-w-lg grid-cols-3 gap-3 text-center">
           <div className="rounded-2xl bg-white/10 p-3 backdrop-blur-sm"><p className="text-2xl font-extrabold">7</p><p className="text-xs">Classes (Nursery-5)</p></div>
@@ -41,7 +41,7 @@ export default function HomePage() {
           { href: "/admission", t: "Online Admission", d: "Apply in 2 minutes" },
           { href: "/fees", t: "Pay Fees", d: "UPI payment + receipt" },
           { href: "/notices", t: "Notice Board", d: "Latest school notices" },
-          { href: "/login", t: "Parent Login", d: "Fees, homework, attendance" },
+          { href: "/login", t: "Parent Login", d: "Result, fees, homework, attendance" },
         ].map((c) => (
           <Link key={c.href} href={c.href} className="card hover:shadow-lg">
             <p className="font-bold text-emerald-900">{c.t}</p>
@@ -53,8 +53,8 @@ export default function HomePage() {
       {/* Learning at school */}
       <section className="card mt-8 overflow-hidden !p-0">
         <div className="grid md:grid-cols-2">
-          <div className="relative min-h-64">
-            <Image src="/images/learning-items.webp" alt="School books, pencils, crayons, school bag and alphabet blocks for young learners" fill loading="lazy" sizes="(max-width: 768px) 100vw, 600px" className="object-cover" />
+          <div className="relative aspect-[4/3] md:aspect-auto md:min-h-64">
+            <Image src="/images/learning-items.webp" alt="School books, pencils, crayons, school bag and alphabet blocks for young learners" fill loading="lazy" sizes="(max-width: 768px) 100vw, 600px" className="object-cover object-center" />
           </div>
           <div className="p-6 sm:p-8">
             <span className="inline-block rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800">Learning with Joy</span>
@@ -76,12 +76,12 @@ export default function HomePage() {
         <p className="mt-1 text-sm text-slate-500">Learning, reading and creativity - every day at {SCHOOL.name}.</p>
         <div className="mt-4 grid gap-4 sm:grid-cols-3">
           {[
-            { src: "/images/classroom-teacher.webp", pos: "object-[20%_15%]", t: "Classroom Learning", d: "Caring teachers guide every child step by step.", alt: "Teacher teaching young students in a bright classroom" },
-            { src: "/images/library-reading.webp", pos: "object-top", t: "Library Reading", d: "Story books build a love for reading from an early age.", alt: "Children reading story books in the school library" },
-            { src: "/images/art-craft.webp", pos: "object-top", t: "Art and Craft", d: "Drawing, colouring and craft make learning joyful.", alt: "Children enjoying art and craft activity with colours" },
+            { src: "/images/classroom-teacher.webp", pos: "object-[20%_30%]", t: "Classroom Learning", d: "Caring teachers guide every child step by step.", alt: "Teacher teaching young students in a bright classroom" },
+            { src: "/images/library-reading.webp", pos: "object-[center_65%]", t: "Library Reading", d: "Story books build a love for reading from an early age.", alt: "Children reading story books in the school library" },
+            { src: "/images/art-craft.webp", pos: "object-[center_60%]", t: "Art and Craft", d: "Drawing, colouring and craft make learning joyful.", alt: "Children enjoying art and craft activity with colours" },
           ].map((c) => (
             <div key={c.t} className="card overflow-hidden !p-0">
-              <div className="relative h-44">
+              <div className="relative aspect-[4/3]">
                 <Image src={c.src} alt={c.alt} fill loading="lazy" sizes="(max-width: 640px) 100vw, 400px" className={"object-cover " + c.pos} />
               </div>
               <div className="p-4">
