@@ -6,7 +6,9 @@ import {
   verifyPassword,
   LOGIN_MAX_FAILURES,
   LOGIN_LOCK_MS,
+  hashPassword,
 } from "../../../lib/parentAuth.mjs";
+import { checkAdminPassword } from "../../../lib/adminAuth.mjs";
 
 export const dynamic = "force-dynamic";
 
@@ -15,11 +17,48 @@ export async function POST(req) {
   let session = null;
 
   if (role === "admin") {
-    const expected = process.env.ADMIN_PASSWORD;
-    if (!expected) {
+    // Dashboard-set password (hashed in admin_account) takes priority.
+    // Before it is set, the Vercel ADMIN_PASSWORD is the login. If the
+    // owner changes ADMIN_PASSWORD in Vercel and redeploys, the new
+    // Vercel password is accepted once and the dashboard password is
+    // cleared, so the Vercel route always works as recovery.
+    const envPassword = process.env.ADMIN_PASSWORD;
+    const db = await getDb();
+    const account = db ? await db.collection("admin_account").findOne({ _id: "admin" }) : null;
+    if (!account && !envPassword) {
       return NextResponse.json({ error: "Admin password is not set. Add ADMIN_PASSWORD in Vercel Environment Variables." }, { status: 503 });
     }
-    if (password !== expected) return NextResponse.json({ error: "Wrong password." }, { status: 401 });
+    if (account?.lockedUntil && new Date(account.lockedUntil).getTime() > Date.now()) {
+      return NextResponse.json(
+        { error: "Too many wrong attempts. Please wait 15 minutes and try again." },
+        { status: 429 }
+      );
+    }
+    const check = checkAdminPassword(password, envPassword, account);
+    if (!check.ok) {
+      if (account && db) {
+        const failures = (account.failedLogins || 0) + 1;
+        await db.collection("admin_account").updateOne(
+          { _id: "admin" },
+          {
+            $set: {
+              failedLogins: failures >= LOGIN_MAX_FAILURES ? 0 : failures,
+              lockedUntil: failures >= LOGIN_MAX_FAILURES ? new Date(Date.now() + LOGIN_LOCK_MS) : null,
+            },
+          }
+        );
+      }
+      return NextResponse.json({ error: "Wrong password." }, { status: 401 });
+    }
+    if (account && db) {
+      if (check.clearAccount) {
+        await db.collection("admin_account").deleteOne({ _id: "admin" });
+      } else {
+        const set = { failedLogins: 0, lockedUntil: null, lastLoginAt: new Date() };
+        if (check.refreshEnvHash && envPassword) set.envPasswordHash = hashPassword(envPassword);
+        await db.collection("admin_account").updateOne({ _id: "admin" }, { $set: set });
+      }
+    }
     session = { role: "admin", name: "School Admin" };
   } else if (role === "teacher") {
     // Each teacher can have an own password set by the admin (stored
