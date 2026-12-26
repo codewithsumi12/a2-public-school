@@ -71,7 +71,7 @@ export default function Dashboard() {
   const myChildren = isParent ? students.filter((s) => session.studentIds?.includes(s.id)) : [];
 
   const TABS = isAdmin
-    ? ["overview", "admissions", "students", "teachers", "attendance", "fees", "results", "notices", "homework", "transport", "exams", "library", "staff", "messages"]
+    ? ["overview", "admissions", "students", "teachers", "attendance", "fees", "results", "notices", "homework", "transport", "exams", "library", "staff", "messages", "my password"]
     : isTeacher
     ? ["attendance", "homework", "results", "notices", "timetable", "my password"]
     : ["my children", "fees", "attendance", "homework", "notices", "transport", "leave"];
@@ -124,7 +124,13 @@ export default function Dashboard() {
           <Homework canAdd={!isParent} homework={homework} setHomework={setHomework} students={students} refreshMessages={refreshMessages} />
         )}
         {tab === "timetable" && <TimetableView />}
-        {tab === "my password" && isTeacher && <TeacherChangePassword />}
+        {tab === "my password" && isTeacher && <ChangeMyPassword endpoint="/api/teacher-accounts" />}
+        {tab === "my password" && isAdmin && (
+          <ChangeMyPassword
+            endpoint="/api/admin-account"
+            note="Admin password yahin se badal sakte hain. Naya password set hone ke baad login isi naye password se hoga, purana Vercel wala password nahi chalega. Agar kabhi Vercel me ADMIN_PASSWORD badal kar redeploy karein, to naya Vercel password chal jayega aur dashboard wala password hat jayega."
+          />
+        )}
         {tab === "transport" && <Transport students={isParent ? myChildren : students} showAll={!isParent} busRoutes={busRoutes} setBusRoutes={setBusRoutes} isAdmin={isAdmin} />}
         {tab === "exams" && isAdmin && <Exams students={students} />}
         {tab === "library" && isAdmin && <Library students={students} issues={issues} setIssues={setIssues} books={books} setBooks={setBooks} refreshMessages={refreshMessages} />}
@@ -473,7 +479,7 @@ function TeachersAdmin({ teachers, setTeachers }) {
   );
 }
 
-function TeacherChangePassword() {
+function ChangeMyPassword({ endpoint, note }) {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -481,7 +487,7 @@ function TeacherChangePassword() {
     e.preventDefault();
     if (newPassword.length < 8) return alert("New password must be at least 8 characters.");
     if (newPassword !== confirmPassword) return alert("Both new passwords do not match. Please type the same password again.");
-    const res = await fetch("/api/teacher-accounts", {
+    const res = await fetch(endpoint, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ currentPassword, newPassword }),
@@ -496,7 +502,7 @@ function TeacherChangePassword() {
   return (
     <div className="card max-w-xl">
       <h3 className="text-[17px] font-extrabold">Change My Password</h3>
-      <p className="mt-1 text-sm text-slate-500">Apna password badalne ke liye pehle wala password aur naya password (kam se kam 8 akshar) likhein.</p>
+      <p className="mt-1 text-sm text-slate-500">{note || "Apna password badalne ke liye pehle wala password aur naya password (kam se kam 8 akshar) likhein."}</p>
       <form onSubmit={save} className="mt-4 grid gap-3">
         <div><label className="label">Current Password</label><input className="input" type="password" required value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} /></div>
         <div><label className="label">New Password</label><input className="input" type="password" required minLength={8} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} /></div>
