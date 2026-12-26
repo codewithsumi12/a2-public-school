@@ -232,12 +232,34 @@ function StudentsAdmin({ students, setStudents, setPayments, setAttendance, setM
   const [cls, setCls] = useState("All");
   const [form, setForm] = useState(null);
   const [csvMsg, setCsvMsg] = useState("");
+  const [parentPasswords, setParentPasswords] = useState({});
+
+  useEffect(() => {
+    fetch("/api/parent-accounts")
+      .then((r) => (r.ok ? r.json() : []))
+      .then((rows) => {
+        const map = {};
+        (rows || []).forEach((r) => (map[r.phone] = r.passwordSet));
+        setParentPasswords(map);
+      })
+      .catch(() => setParentPasswords({}));
+  }, []);
+
+  async function resetParentPassword(student) {
+    const phone = String(student.parentPhone || "").replace(/\D/g, "").slice(-10);
+    if (!confirm("Remove the parent password for " + phone + "? The parent will set a new password from the Login page.")) return;
+    const res = await fetch("/api/parent-accounts?phone=" + phone, { method: "DELETE" });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) return alert(data.error || "Could not remove the parent password.");
+    setParentPasswords({ ...parentPasswords, [phone]: false });
+    alert(data.message);
+  }
 
   const list = students.filter((s) => (cls === "All" || s.className === cls) && (s.name + s.fatherName + s.parentPhone + s.rollNo).toLowerCase().includes(q.toLowerCase()));
 
   function saveForm(e) {
     e.preventDefault();
-    if (!/^\d{10}$/.test(form.parentPhone)) return alert("Parent phone must be 10 digits - this becomes the parent login.");
+    if (!/^\d{10}$/.test(form.parentPhone)) return alert("Parent phone must be 10 digits - this is used for parent login with the parent password.");
     if (form.id) setStudents(students.map((s) => (s.id === form.id ? form : s)));
     else setStudents([...students, { ...form, id: Date.now(), section: "A", rollNo: Number(form.rollNo) || students.filter((s) => s.className === form.className).length + 1 }]);
     setForm(null);
@@ -276,7 +298,7 @@ function StudentsAdmin({ students, setStudents, setPayments, setAttendance, setM
       <div className="mt-3 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900">
         <strong>Purane Students Add Karein (old register admissions):</strong> prepare a CSV with columns
         name, class, roll, dob, gender, fatherName, motherName, parentPhone, parentEmail, address and import it below.
-        Excel file ko pehle Save As &gt; CSV karke upload karein. Parent mobile hi parent login banega.
+        Excel file ko pehle Save As &gt; CSV karke upload karein. Parent mobile and parent email are used for parent login: the parent sets their own password from the Login page with an email verification code.
         <div className="mt-2"><input type="file" accept=".csv" onChange={importCSV} /></div>
         {csvMsg && <p className="mt-2 font-semibold">{csvMsg}</p>}
       </div>
@@ -289,7 +311,7 @@ function StudentsAdmin({ students, setStudents, setPayments, setAttendance, setM
           <div><label className="label">Father Name</label><input className="input" value={form.fatherName} onChange={(e) => setForm({ ...form, fatherName: e.target.value })} /></div>
           <div><label className="label">Mother Name</label><input className="input" value={form.motherName} onChange={(e) => setForm({ ...form, motherName: e.target.value })} /></div>
           <div><label className="label">Parent Email</label><input className="input" type="email" value={form.parentEmail || ""} onChange={(e) => setForm({ ...form, parentEmail: e.target.value })} /></div>
-          <div><label className="label">Parent Phone (login)</label><input className="input" maxLength={10} value={form.parentPhone} onChange={(e) => setForm({ ...form, parentPhone: e.target.value.replace(/\D/g, "") })} /></div>
+          <div><label className="label">Parent Phone (for login)</label><input className="input" maxLength={10} value={form.parentPhone} onChange={(e) => setForm({ ...form, parentPhone: e.target.value.replace(/\D/g, "") })} /></div>
           <div className="sm:col-span-2"><label className="label">Address</label><input className="input" value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} /></div>
           <div className="flex gap-2 sm:col-span-3">
             <button className="btn-gold" type="submit">Save Student</button>
@@ -303,13 +325,17 @@ function StudentsAdmin({ students, setStudents, setPayments, setAttendance, setM
       </div>
       <div className="mt-3 overflow-x-auto">
         <table className="w-full text-left text-sm">
-          <thead><tr className="border-b"><th className="py-2">Name</th><th>Class</th><th>Roll</th><th>Father</th><th>Parent Phone</th><th>Action</th></tr></thead>
+          <thead><tr className="border-b"><th className="py-2">Name</th><th>Class</th><th>Roll</th><th>Father</th><th>Parent Phone</th><th>Parent Password</th><th>Action</th></tr></thead>
           <tbody>
             {list.map((s) => (
               <tr key={s.id} className="border-b border-slate-100">
                 <td className="py-2 font-medium">{s.name}</td><td>{s.className}</td><td>{s.rollNo}</td><td>{s.fatherName}</td><td>{s.parentPhone}</td>
+                <td>{parentPasswords[String(s.parentPhone || "").replace(/\D/g, "").slice(-10)] ? <span className="font-semibold text-emerald-700">Set</span> : <span className="text-slate-500">Not set</span>}</td>
                 <td className="whitespace-nowrap">
                   <button className="mr-2 font-semibold text-emerald-700" onClick={() => setForm(s)}>Edit</button>
+                  {parentPasswords[String(s.parentPhone || "").replace(/\D/g, "").slice(-10)] && (
+                    <button className="mr-2 font-semibold text-amber-600" onClick={() => resetParentPassword(s)}>Reset Parent Password</button>
+                  )}
                   <button className="font-semibold text-red-500" onClick={() => confirm("Delete this student?") && setStudents(students.filter((x) => x.id !== s.id))}>Delete</button>
                 </td>
               </tr>

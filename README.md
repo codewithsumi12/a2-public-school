@@ -42,8 +42,9 @@ monthly salary status).
 
 **Admin data management** - Add / Edit / Delete students and teachers, search
 and class filter, CSV bulk import for existing (old register) students and
-teachers, and a downloadable CSV template. The parent mobile number becomes
-the parent login, and the parent email receives automatic emails.
+teachers, and a downloadable CSV template. The parent mobile number and parent email are used for parent login (the
+parent sets their own password, see Login below), and the parent email
+receives automatic emails.
 
 ## Automatic Email
 
@@ -90,9 +91,20 @@ Add these in Vercel > Project > Settings > Environment Variables (and in
 | ---- | ----- |
 | Admin | Password set in `ADMIN_PASSWORD` |
 | Teacher | Select name from the teacher list + password set in `TEACHER_PASSWORD` |
-| Parent / Student | Registered parent mobile number given to the school office |
+| Parent / Student | Registered parent mobile number + the password the parent set themselves |
 
 Passwords are never shown on the website. Keep them private.
+
+**Parent password:** First time, the parent taps **First time? Set your
+password** on the Login page, enters the mobile number and email given to
+the school office, receives a 6 digit verification code on that email, and
+chooses their own password (at least 8 characters). Only a secure hash of
+the password is saved in MongoDB (`parent_accounts` collection) - never the
+plain password, and nobody, including the admin, can see it. Login never
+opens with the mobile number alone. **Forgot password?** works the same way
+with a fresh email code. The admin can see in Admin > Students whether a
+parent password is Set or Not set, and can remove it with **Reset Parent
+Password** so the parent can set a new one.
 
 ## MongoDB Atlas Free Setup
 
@@ -136,8 +148,9 @@ npm run start
 Prepare a sheet with columns `name, class, roll, dob, gender, fatherName,
 motherName, parentPhone, parentEmail, address` (one class at a time). In Excel
 use *Save As > CSV*, then Admin > Students and import the CSV file. The parent
-mobile becomes the parent login and the parent email receives automatic
-emails. Teachers can be imported with columns
+mobile and parent email are used for parent login (the parent sets their
+own password with an email verification code), and the parent email
+receives automatic emails. Teachers can be imported with columns
 `name, subject, classIncharge, phone, salary`.
 
 ## WhatsApp and Payments
