@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import { SCHOOL, CLASSES, FEE_STRUCTURE } from "../lib/data";
 import { fetchCollection } from "../lib/store";
@@ -14,6 +15,9 @@ export default function HomePage() {
     <div>
       {/* Hero */}
       <section className="relative overflow-hidden rounded-3xl px-6 py-12 text-white sm:px-10" style={{ background: "linear-gradient(120deg,#0b2a4a 40%,#0e7a4f)" }}>
+        <Image src="/images/happy-students.webp" alt="Happy students of A 2 PUBLIC SCHOOL with school bags, books and pencils" fill priority sizes="(max-width: 768px) 100vw, 1200px" className="object-cover object-right" />
+        <div className="absolute inset-0" style={{ background: "linear-gradient(90deg, rgba(11,42,74,0.96) 0%, rgba(11,42,74,0.88) 42%, rgba(14,122,79,0.35) 72%, rgba(14,122,79,0.08) 100%)" }} />
+        <div className="relative max-w-2xl">
         <span className="inline-block rounded-full px-3 py-1 text-xs font-bold" style={{ background: "#d4a017", color: "#231a00" }}>
           Admissions Open {SCHOOL.session}
         </span>
@@ -24,9 +28,10 @@ export default function HomePage() {
           <Link href="/results" className="rounded-full border border-white/70 px-5 py-2.5 font-semibold text-white">Download Report Card</Link>
         </div>
         <div className="mt-8 grid max-w-lg grid-cols-3 gap-3 text-center">
-          <div className="rounded-2xl bg-white/10 p-3"><p className="text-2xl font-extrabold">7</p><p className="text-xs">Classes (Nursery-5)</p></div>
-          <div className="rounded-2xl bg-white/10 p-3"><p className="text-2xl font-extrabold">Nursery-5</p><p className="text-xs">All Classes</p></div>
-          <div className="rounded-2xl bg-white/10 p-3"><p className="text-2xl font-extrabold">100%</p><p className="text-xs">Online Updates</p></div>
+          <div className="rounded-2xl bg-white/10 p-3 backdrop-blur-sm"><p className="text-2xl font-extrabold">7</p><p className="text-xs">Classes (Nursery-5)</p></div>
+          <div className="rounded-2xl bg-white/10 p-3 backdrop-blur-sm"><p className="text-2xl font-extrabold">Nursery-5</p><p className="text-xs">All Classes</p></div>
+          <div className="rounded-2xl bg-white/10 p-3 backdrop-blur-sm"><p className="text-2xl font-extrabold">100%</p><p className="text-xs">Online Updates</p></div>
+        </div>
         </div>
       </section>
 
@@ -43,6 +48,26 @@ export default function HomePage() {
             <p className="mt-1 text-sm text-slate-500">{c.d}</p>
           </Link>
         ))}
+      </section>
+
+      {/* Learning at school */}
+      <section className="card mt-8 overflow-hidden !p-0">
+        <div className="grid md:grid-cols-2">
+          <div className="relative min-h-64">
+            <Image src="/images/learning-items.webp" alt="School books, pencils, crayons, school bag and alphabet blocks for young learners" fill loading="lazy" sizes="(max-width: 768px) 100vw, 600px" className="object-cover" />
+          </div>
+          <div className="p-6 sm:p-8">
+            <span className="inline-block rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800">Learning with Joy</span>
+            <h2 className="mt-3 text-2xl font-extrabold text-emerald-900">Books, Pencils and Bright Beginnings</h2>
+            <p className="mt-3 leading-relaxed text-slate-600">From Nursery to Class 5, children learn through reading, writing, drawing and activity-based lessons. Colourful books, pencils and classroom activities make every school day interesting and help build strong basics in English, Hindi and Mathematics.</p>
+            <ul className="mt-4 space-y-2 text-slate-600">
+              <li><strong className="text-emerald-900">Reading and Writing:</strong> daily practice with good handwriting habits.</li>
+              <li><strong className="text-emerald-900">Activity Learning:</strong> drawing, colouring, rhymes and classroom activities.</li>
+              <li><strong className="text-emerald-900">Personal Attention:</strong> every child is guided step by step by caring teachers.</li>
+            </ul>
+            <Link href="/admission" className="btn-green mt-5">Admission Open - Apply Now</Link>
+          </div>
+        </div>
       </section>
 
       <div className="mt-8 grid gap-6 md:grid-cols-2">
