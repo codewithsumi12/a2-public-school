@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { SCHOOL, CLASSES } from "../../lib/data";
 
 export const metadata = { title: "About - " + SCHOOL.name };
@@ -10,6 +11,11 @@ export default function AboutPage() {
         {SCHOOL.name} is located at {SCHOOL.address}, {SCHOOL.state}. We run classes from Nursery to Class 5
         with a focus on strong basics, good values and personal attention for every child.
       </p>
+      <div className="relative mt-6 h-64 overflow-hidden rounded-2xl sm:h-80">
+        <Image src="/images/happy-students.webp" alt="Happy students with school bags at A 2 PUBLIC SCHOOL" fill loading="lazy" sizes="(max-width: 768px) 100vw, 1000px" className="object-cover object-right" />
+      </div>
+      <h2 className="mt-6 text-lg font-bold">Learning at Our School</h2>
+      <p className="mt-2 text-slate-600">Children learn with books, pencils, colours and fun classroom activities. We build strong reading, writing and Mathematics basics from Nursery to Class 5, with personal attention for every child.</p>
       <h2 className="mt-6 text-lg font-bold">Our Classes</h2>
       <div className="mt-3 flex flex-wrap gap-2">
         {CLASSES.map((c) => (
