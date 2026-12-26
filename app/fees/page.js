@@ -8,7 +8,7 @@ export default function FeesPage() {
       <div className="card reveal sm:!p-8">
         <span className="eyebrow">Fees</span>
         <h1 className="section-title">Fee Structure {SCHOOL.session}</h1>
-        <p className="section-sub max-w-2xl">Pay online by UPI after login. After payment, enter the UTR number - the school verifies it and your PDF receipt is generated.</p>
+        <p className="section-sub max-w-2xl">Login karke UPI se fees bharein aur PDF receipt download karein.</p>
         <div className="mt-6 overflow-x-auto rounded-xl ring-1 ring-slate-200/70">
           <table className="w-full min-w-[640px] text-left text-sm">
             <thead>
@@ -29,9 +29,8 @@ export default function FeesPage() {
           </table>
         </div>
         <ul className="mt-5 list-disc space-y-2 pl-5 text-sm leading-relaxed text-slate-600 marker:text-emerald-600">
-          <li>Late fee: ₹50 per week after the due date, maximum ₹1,500 per term - calculated automatically after login.</li>
-          <li>Direct UPI payment to the school UPI ID has 0% charge. The UPI ID is shown after login, once the office sets it.</li>
-          <li>Fee reminders are sent before the due date through the school message system.</li>
+          <li>Late fee: ₹50 per week after the due date, maximum ₹1,500 per term.</li>
+          <li>Fee reminder parent ke email par bheja jata hai.</li>
         </ul>
         <Link href="/login" className="btn-gold mt-5 w-full sm:w-auto">Login to Pay Fees</Link>
       </div>

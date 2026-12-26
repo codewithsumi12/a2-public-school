@@ -125,12 +125,7 @@ export default function Dashboard() {
         )}
         {tab === "timetable" && <TimetableView />}
         {tab === "my password" && isTeacher && <ChangeMyPassword endpoint="/api/teacher-accounts" />}
-        {tab === "my password" && isAdmin && (
-          <ChangeMyPassword
-            endpoint="/api/admin-account"
-            note="Admin password yahin se badal sakte hain. Naya password set hone ke baad login isi naye password se hoga, purana Vercel wala password nahi chalega. Agar kabhi Vercel me ADMIN_PASSWORD badal kar redeploy karein, to naya Vercel password chal jayega aur dashboard wala password hat jayega."
-          />
-        )}
+        {tab === "my password" && isAdmin && <ChangeMyPassword endpoint="/api/admin-account" />}
         {tab === "transport" && <Transport students={isParent ? myChildren : students} showAll={!isParent} busRoutes={busRoutes} setBusRoutes={setBusRoutes} isAdmin={isAdmin} />}
         {tab === "exams" && isAdmin && <Exams students={students} />}
         {tab === "library" && isAdmin && <Library students={students} issues={issues} setIssues={setIssues} books={books} setBooks={setBooks} refreshMessages={refreshMessages} />}
@@ -305,9 +300,7 @@ function StudentsAdmin({ students, setStudents, setPayments, setAttendance, setM
         </div>
       </div>
       <div className="mt-3 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900">
-        <strong>Purane Students Add Karein (old register admissions):</strong> prepare a CSV with columns
-        name, class, roll, dob, gender, fatherName, motherName, parentPhone, parentEmail, address and import it below.
-        Excel file ko pehle Save As &gt; CSV karke upload karein. Parent mobile and parent email are used for parent login: the parent sets their own password from the Login page with an email verification code.
+        <strong>Students Import:</strong> CSV columns — name, class, roll, dob, gender, fatherName, motherName, parentPhone, parentEmail, address.
         <div className="mt-2"><input type="file" accept=".csv" onChange={importCSV} /></div>
         {csvMsg && <p className="mt-2 font-semibold">{csvMsg}</p>}
       </div>
@@ -396,7 +389,7 @@ function TeachersAdmin({ teachers, setTeachers }) {
   }
 
   async function removeTeacherPassword(teacher) {
-    if (!confirm("Remove the own password of " + teacher.name + "? This teacher will use the shared teacher password until you set a new own password.")) return;
+    if (!confirm("Remove the password of " + teacher.name + "?")) return;
     const res = await fetch("/api/teacher-accounts?teacherId=" + encodeURIComponent(teacher.id), { method: "DELETE" });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) return alert(data.error || "Could not remove the password.");
@@ -429,7 +422,7 @@ function TeachersAdmin({ teachers, setTeachers }) {
         </div>
       </div>
       <p className="mt-2 text-sm text-slate-500">CSV columns: name, subject, classIncharge, phone, salary. {msg}</p>
-      <p className="mt-1 text-sm text-slate-500">Har teacher ka alag password set karne ke liye <b>Set Password</b> dabayein aur password teacher ko bata dein. Jiska password set nahi hai, woh shared teacher password se login karega.</p>
+      <p className="mt-1 text-sm text-slate-500">Teacher ka password set karne ke liye <b>Set Password</b> dabayein.</p>
       {form && (
         <form onSubmit={saveForm} className="mt-4 grid gap-3 rounded-xl border p-4 sm:grid-cols-3">
           <div><label className="label">Name</label><input className="input" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
@@ -445,7 +438,7 @@ function TeachersAdmin({ teachers, setTeachers }) {
       )}
       {passwordFor && (
         <form onSubmit={saveTeacherPassword} className="mt-4 grid gap-3 rounded-xl border p-4 sm:grid-cols-3">
-          <div className="sm:col-span-3"><b>Set password for {passwordFor.name}</b><p className="text-sm text-slate-500">Kam se kam 8 akshar. Password save hone ke baad kisi ko dikhega nahi, isliye teacher ko yahi password bata dein.</p></div>
+          <div className="sm:col-span-3"><b>Set password for {passwordFor.name}</b><p className="text-sm text-slate-500">Kam se kam 8 akshar.</p></div>
           <div><label className="label">New Password</label><input className="input" type="password" required minLength={8} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} /></div>
           <div><label className="label">Confirm Password</label><input className="input" type="password" required minLength={8} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} /></div>
           <div className="flex items-end gap-2">
@@ -479,7 +472,7 @@ function TeachersAdmin({ teachers, setTeachers }) {
   );
 }
 
-function ChangeMyPassword({ endpoint, note }) {
+function ChangeMyPassword({ endpoint }) {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -502,7 +495,6 @@ function ChangeMyPassword({ endpoint, note }) {
   return (
     <div className="card max-w-xl">
       <h3 className="text-[17px] font-extrabold">Change My Password</h3>
-      <p className="mt-1 text-sm text-slate-500">{note || "Apna password badalne ke liye pehle wala password aur naya password (kam se kam 8 akshar) likhein."}</p>
       <form onSubmit={save} className="mt-4 grid gap-3">
         <div><label className="label">Current Password</label><input className="input" type="password" required value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} /></div>
         <div><label className="label">New Password</label><input className="input" type="password" required minLength={8} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} /></div>
@@ -523,7 +515,6 @@ function Staff({ teachers, salary, setSalary }) {
   return (
     <div className="card">
       <h3 className="text-[17px] font-extrabold">Staff Management - Salary ({month}) &amp; Leave</h3>
-      <p className="mt-1 text-sm text-slate-500">Salary payment status for the current month is saved in the database.</p>
       <table className="mt-3 w-full text-left text-sm">
         <thead><tr className="border-b"><th className="py-2">Teacher</th><th>Subject</th><th>Salary</th><th>Status</th><th>Action</th></tr></thead>
         <tbody>
@@ -591,7 +582,6 @@ function Attendance({ isParent, myChildren, students, attendance, setAttendance,
           </button>
         ))}
       </div>
-      <p className="mt-3 text-sm text-slate-500">Monthly percentage per student is visible in the parent login.</p>
     </div>
   );
 }
@@ -645,7 +635,7 @@ function Fees({ isAdmin, isParent, myChildren, students, payments, setPayments, 
       {(isParent || isAdmin) && (
         <div className="card">
           <h3 className="text-[17px] font-extrabold">Pay Fees by UPI</h3>
-          <p className="mt-1 text-sm text-slate-500">Pay to the school UPI ID from any UPI app, then enter the amount and 12 digit UTR number here. Direct UPI has 0% charge.</p>
+          <p className="mt-1 text-sm text-slate-500">Pay to the school UPI ID from any UPI app, then enter the amount and 12 digit UTR number here.</p>
           <form onSubmit={submitPayment} className="mt-3 grid gap-3 sm:grid-cols-4">
             <select className="input" value={form.studentId} onChange={(e) => setForm({ ...form, studentId: e.target.value })} required>
               <option value="">Select Student</option>
@@ -1050,7 +1040,7 @@ function Exams({ students }) {
 
       <div className="card">
         <h3 className="text-[17px] font-extrabold">Examination Date Sheet</h3>
-        <p className="mt-1 text-sm text-slate-500">Select the examination and class, enter the date and time of every subject, save it, and email it to parents.</p>
+        <p className="mt-1 text-sm text-slate-500">Date sheet save karke parents ko email karein.</p>
         <div className="mt-3 flex flex-wrap gap-3">
           <select className="input max-w-[220px]" value={exam} onChange={(e) => setExam(e.target.value)}>{EXAMS.map((x) => <option key={x.id}>{x.name}</option>)}</select>
           <select className="input max-w-[180px]" value={cls} onChange={(e) => setCls(e.target.value)}>{CLASSES.map((c) => <option key={c}>{c}</option>)}</select>
@@ -1147,11 +1137,7 @@ function AddBook({ books, setBooks }) {
 function Messages({ messages }) {
   return (
     <div className="card">
-      <h3 className="text-[17px] font-extrabold">Messages Outbox (WhatsApp / SMS Log)</h3>
-      <p className="mt-1 text-sm text-slate-500">
-        WhatsApp messages are recorded here; no WhatsApp API is connected yet, so they do not reach phones.
-        Automatic email (admission, fees, absent, result) is sent separately to the parent email address.
-      </p>
+      <h3 className="text-[17px] font-extrabold">Messages</h3>
       {messages.map((m) => (
         <div key={m.id} className="mt-3 border-b border-slate-100 pb-2 text-sm">
           <p><strong>{m.type}</strong> - to {m.to} ({m.phone}) - {m.date} {m.time}</p>

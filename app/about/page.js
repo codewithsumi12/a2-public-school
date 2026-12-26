@@ -31,7 +31,7 @@ export default function AboutPage() {
       <h2 className="mt-8 text-xl font-extrabold">Why Parents Choose Us</h2>
       <ul className="mt-3 list-disc space-y-2 pl-5 leading-relaxed text-slate-600 marker:text-emerald-600">
         <li>Online admission, fees, attendance and results - no repeated visits to the school office.</li>
-        <li>Every notice reaches parents on the website notice board and the school message system.</li>
+        <li>School notices website par milte hain.</li>
         <li>Safe school transport on fixed routes with known drivers.</li>
         <li>Library, computer and activity based learning from an early age.</li>
       </ul>

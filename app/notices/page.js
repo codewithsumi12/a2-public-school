@@ -11,7 +11,6 @@ export default function NoticesPage() {
     <div>
       <span className="eyebrow">Announcements</span>
       <h1 className="section-title">Notice Board</h1>
-      <p className="section-sub">All school notices also reach parents through the school message system.</p>
       <div className="reveal mt-6 space-y-4">
         {notices.map((n) => (
           <article key={n.id} className="card card-hover border-l-4 !border-l-emerald-600">
