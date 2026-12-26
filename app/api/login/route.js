@@ -22,17 +22,53 @@ export async function POST(req) {
     if (password !== expected) return NextResponse.json({ error: "Wrong password." }, { status: 401 });
     session = { role: "admin", name: "School Admin" };
   } else if (role === "teacher") {
-    const expected = process.env.TEACHER_PASSWORD;
-    if (!expected) {
-      return NextResponse.json({ error: "Teacher password is not set. Add TEACHER_PASSWORD in Vercel Environment Variables." }, { status: 503 });
-    }
-    if (password !== expected) return NextResponse.json({ error: "Wrong password." }, { status: 401 });
+    // Each teacher can have an own password set by the admin (stored
+    // hashed in teacher_accounts). Once a teacher has an own password,
+    // the shared TEACHER_PASSWORD no longer works for that teacher.
+    // Teachers without an own password can still use the shared one.
     const db = await getDb();
     if (!db) return NextResponse.json({ error: "Database is not connected yet. Add MONGODB_URI and redeploy." }, { status: 503 });
     const teachers = await db.collection("teachers").find({}).toArray();
     const cleanName = String(teacherName || "").trim().toLowerCase().replace(/\s+/g, " ");
     const t = teachers.find((x) => String(x.name || "").trim().toLowerCase().replace(/\s+/g, " ") === cleanName);
-    if (!t) return NextResponse.json({ error: "Name or password is wrong. Please type your name exactly as given to the school office." }, { status: 401 });
+    const wrong = () =>
+      NextResponse.json(
+        { error: "Name or password is wrong. Please type your name exactly as given to the school office." },
+        { status: 401 }
+      );
+    if (!t || !password) return wrong();
+    const account = await db.collection("teacher_accounts").findOne({ _id: String(t.id) });
+    if (account) {
+      if (account.lockedUntil && new Date(account.lockedUntil).getTime() > Date.now()) {
+        return NextResponse.json(
+          { error: "Too many wrong attempts. Please wait 15 minutes, or ask the school admin to reset your password." },
+          { status: 429 }
+        );
+      }
+      if (!verifyPassword(password, account.passwordHash)) {
+        const failures = (account.failedLogins || 0) + 1;
+        await db.collection("teacher_accounts").updateOne(
+          { _id: String(t.id) },
+          {
+            $set: {
+              failedLogins: failures >= LOGIN_MAX_FAILURES ? 0 : failures,
+              lockedUntil: failures >= LOGIN_MAX_FAILURES ? new Date(Date.now() + LOGIN_LOCK_MS) : null,
+            },
+          }
+        );
+        return wrong();
+      }
+      await db.collection("teacher_accounts").updateOne(
+        { _id: String(t.id) },
+        { $set: { failedLogins: 0, lockedUntil: null, lastLoginAt: new Date() } }
+      );
+    } else {
+      const expected = process.env.TEACHER_PASSWORD;
+      if (!expected) {
+        return NextResponse.json({ error: "Teacher password is not set. Ask the admin to set your password, or add TEACHER_PASSWORD in Vercel Environment Variables." }, { status: 503 });
+      }
+      if (password !== expected) return wrong();
+    }
     session = { role: "teacher", name: t.name, teacherId: t.id };
   } else {
     // Parent / student: registered mobile number + the password the
