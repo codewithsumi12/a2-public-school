@@ -826,11 +826,74 @@ function AddBusRoute({ busRoutes, setBusRoutes }) {
 }
 
 function Exams({ students }) {
+  const [examSchedule, setExamSchedule] = useStore("examSchedule", []);
+  const [exam, setExam] = useState(EXAMS[1].name);
+  const [cls, setCls] = useState("Class 1");
+  const [entries, setEntries] = useState(() => SUBJECTS.map((subject) => ({ subject, date: "", time: "" })));
+  const [sending, setSending] = useState(false);
+
+  const saved = (Array.isArray(examSchedule) ? examSchedule : []).find((x) => x.exam === exam && x.className === cls);
+
+  function loadSaved() {
+    if (!saved) return alert("No saved date sheet for " + exam + ", " + cls + " yet.");
+    setEntries(SUBJECTS.map((subject) => {
+      const found = (saved.entries || []).find((e) => e.subject === subject);
+      return { subject, date: found?.date || "", time: found?.time || "" };
+    }));
+  }
+
+  function saveDateSheet() {
+    const filled = entries.filter((e) => e.date);
+    if (!filled.length) return alert("Please enter at least one subject date.");
+    const record = { id: saved?.id || Date.now(), exam, className: cls, entries: filled };
+    const rest = (Array.isArray(examSchedule) ? examSchedule : []).filter((x) => !(x.exam === exam && x.className === cls));
+    setExamSchedule([record, ...rest]);
+    alert("Date sheet saved for " + exam + ", " + cls + ".");
+  }
+
+  function niceDate(value) {
+    const d = new Date(value + "T00:00:00");
+    return isNaN(d) ? value : d.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  }
+
+  async function emailDateSheet() {
+    const filled = entries.filter((e) => e.date);
+    if (!filled.length) return alert("Please enter the subject dates first, then email the date sheet.");
+    const classStudents = students.filter((s) => s.className === cls);
+    const withEmail = classStudents.filter((s) => s.parentEmail);
+    if (!withEmail.length) return alert("No parent email address is saved for " + cls + " students yet.");
+    if (!confirm("Email the " + exam + " date sheet to " + withEmail.length + " parents of " + cls + "?")) return;
+    setSending(true);
+    let sent = 0, queued = 0, failed = 0;
+    for (const s of withEmail) {
+      const subjectRows = filled.map((e) => [e.subject, niceDate(e.date) + (e.time ? ", " + e.time : "")]);
+      const plainLines = subjectRows.map((r) => r[0] + ": " + r[1]).join("\n");
+      const status = await sendEmailEvent(
+        s.parentEmail,
+        s.fatherName,
+        "exam_date",
+        "Examination Date Sheet - " + exam + ", " + cls + " | A 2 PUBLIC SCHOOL",
+        "Namaste " + s.fatherName + ",\n\nThe examination date sheet of " + s.name + " (" + cls + ", Roll No. " + s.rollNo + ") for " + exam + " is given below.\n\n" + plainLines + "\n\nPlease reach school 15 minutes early and bring the admit card and pencil box. For any question, please call or WhatsApp us on 6206919573.\n\nWith regards,\nA 2 PUBLIC SCHOOL\nRaja Bazaar, Bailey Road, Patna-800014",
+        {
+          intro: "The examination date sheet of your child for " + exam + " (" + cls + ") is given below. Please note the date and time of every subject.",
+          rows: [["Student Name", s.name], ["Class", cls], ["Roll Number", s.rollNo], ["Examination", exam], ...subjectRows],
+          note: "Please reach school 15 minutes early and bring the admit card and pencil box. For any question, please call or WhatsApp us on 6206919573.",
+        }
+      );
+      if (status === "sent") sent++;
+      else if (status === "queued") queued++;
+      else failed++;
+    }
+    setSending(false);
+    const withoutEmail = classStudents.length - withEmail.length;
+    alert("Date sheet email: " + sent + " sent, " + queued + " queued, " + failed + " failed." + (withoutEmail ? " " + withoutEmail + " students have no parent email address saved." : ""));
+  }
+
   function admitCard() {
-    const cls = prompt("Class (Nursery, KG, Class 1 to 5)?");
+    const clsName = prompt("Class (Nursery, KG, Class 1 to 5)?");
     const roll = prompt("Roll Number?");
-    if (!cls || !roll) return;
-    const s = students.find((x) => x.className === cls && String(x.rollNo) === String(roll).trim());
+    if (!clsName || !roll) return;
+    const s = students.find((x) => x.className === clsName && String(x.rollNo) === String(roll).trim());
     if (!s) return alert("Student not found.");
     const w = window.open("", "_blank");
     w.document.write(`<html><head><title>Admit Card</title></head><body style="font-family:Arial;padding:30px"><h2>${SCHOOL.name}</h2><p>${SCHOOL.address}</p><hr/><h3>Admit Card</h3><p>Name: ${s.name}</p><p>Class: ${s.className} - ${s.section} | Roll No: ${s.rollNo}</p><p>Father: ${s.fatherName}</p><p>Subjects: Hindi, English, Maths, EVS, Computer</p></body></html>`);
@@ -838,14 +901,42 @@ function Exams({ students }) {
     w.print();
   }
   return (
-    <div className="card">
-      <h3 className="font-bold">Exam Management</h3>
-      <table className="mt-3 w-full text-left text-sm">
-        <thead><tr className="border-b"><th className="py-2">Exam</th><th>Start</th><th>End</th></tr></thead>
-        <tbody>{EXAMS.map((x) => <tr key={x.id} className="border-b border-slate-100"><td className="py-2 font-medium">{x.name}</td><td>{x.start || "To be announced"}</td><td>{x.end || "To be announced"}</td></tr>)}</tbody>
-      </table>
-      <p className="mt-3 text-sm text-slate-500">Date sheet notice is published on the Notice Board for every exam.</p>
-      <button className="btn-gold mt-3" onClick={admitCard}>Download Admit Card by Roll Number</button>
+    <div className="space-y-5">
+      <div className="card">
+        <h3 className="font-bold">Exam Management</h3>
+        <table className="mt-3 w-full text-left text-sm">
+          <thead><tr className="border-b"><th className="py-2">Exam</th><th>Start</th><th>End</th></tr></thead>
+          <tbody>{EXAMS.map((x) => <tr key={x.id} className="border-b border-slate-100"><td className="py-2 font-medium">{x.name}</td><td>{x.start || "To be announced"}</td><td>{x.end || "To be announced"}</td></tr>)}</tbody>
+        </table>
+        <button className="btn-gold mt-3" onClick={admitCard}>Download Admit Card by Roll Number</button>
+      </div>
+
+      <div className="card">
+        <h3 className="font-bold">Examination Date Sheet</h3>
+        <p className="mt-1 text-sm text-slate-500">Select the examination and class, enter the date and time of every subject, save it, and email it to parents.</p>
+        <div className="mt-3 flex flex-wrap gap-3">
+          <select className="input max-w-[220px]" value={exam} onChange={(e) => setExam(e.target.value)}>{EXAMS.map((x) => <option key={x.id}>{x.name}</option>)}</select>
+          <select className="input max-w-[180px]" value={cls} onChange={(e) => setCls(e.target.value)}>{CLASSES.map((c) => <option key={c}>{c}</option>)}</select>
+          <button className="rounded-full bg-white px-4 py-2 text-sm font-semibold shadow" onClick={loadSaved}>Load Saved Date Sheet</button>
+        </div>
+        <table className="mt-4 w-full text-left text-sm">
+          <thead><tr className="border-b"><th className="py-2">Subject</th><th>Date</th><th>Time</th></tr></thead>
+          <tbody>
+            {entries.map((e, i) => (
+              <tr key={e.subject} className="border-b border-slate-100">
+                <td className="py-2 font-medium">{e.subject}</td>
+                <td className="py-1 pr-2"><input type="date" className="input max-w-[190px]" value={e.date} onChange={(ev) => setEntries(entries.map((x, j) => j === i ? { ...x, date: ev.target.value } : x))} /></td>
+                <td className="py-1"><input type="text" placeholder="9:00 AM" className="input max-w-[140px]" value={e.time} onChange={(ev) => setEntries(entries.map((x, j) => j === i ? { ...x, time: ev.target.value } : x))} /></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {saved && <p className="mt-3 text-sm text-emerald-700">A saved date sheet exists for {exam}, {cls} with {(saved.entries || []).length} subjects.</p>}
+        <div className="mt-4 flex flex-wrap gap-3">
+          <button className="btn-gold" onClick={saveDateSheet}>Save Date Sheet</button>
+          <button className="rounded-full bg-emerald-700 px-5 py-2 text-sm font-semibold text-white disabled:opacity-60" disabled={sending} onClick={emailDateSheet}>{sending ? "Sending..." : "Email Date Sheet to Parents"}</button>
+        </div>
+      </div>
     </div>
   );
 }
