@@ -4,7 +4,7 @@ import { SCHOOL } from "../lib/data";
 export default function Footer() {
   return (
     <footer className="no-print mt-12 text-white" style={{ background: "linear-gradient(90deg,#0b2a4a,#0e7a4f)" }}>
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-3">
+      <div className="mx-auto grid max-w-6xl gap-6 px-4 py-8 sm:grid-cols-3 sm:gap-8 sm:py-10">
         <div>
           <p className="text-lg font-extrabold">{SCHOOL.name}</p>
           <p className="mt-2 text-sm text-emerald-100">{SCHOOL.tagline}. Classes: Nursery to Class 5.</p>
@@ -23,7 +23,7 @@ export default function Footer() {
           <p className="mt-2 text-sm text-emerald-100">
             {SCHOOL.address}<br />
             Phone / WhatsApp: {SCHOOL.phone}<br />
-            Email: {SCHOOL.email}
+            Email: <span className="break-all">{SCHOOL.email}</span>
           </p>
         </div>
       </div>

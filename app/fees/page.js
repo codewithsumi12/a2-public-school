@@ -9,7 +9,7 @@ export default function FeesPage() {
         <h1 className="text-2xl font-extrabold text-emerald-900">Fee Structure {SCHOOL.session}</h1>
         <p className="mt-1 text-slate-500">Pay online by UPI after login. After payment, enter the UTR number - the school verifies it and your PDF receipt is generated.</p>
         <div className="mt-5 overflow-x-auto">
-          <table className="w-full text-left text-sm">
+          <table className="w-full min-w-[640px] text-left text-sm">
             <thead>
               <tr className="border-b"><th className="py-2">Class</th><th>Admission Fee</th><th>Term 1 (Due)</th><th>Term 2 (Due)</th><th>Term 3 (Due)</th><th>Total / Year</th></tr>
             </thead>
@@ -32,7 +32,7 @@ export default function FeesPage() {
           <li>Direct UPI payment to the school UPI ID has 0% charge. The UPI ID is shown after login, once the office sets it.</li>
           <li>Fee reminders are sent before the due date through the school message system.</li>
         </ul>
-        <Link href="/login" className="btn-gold mt-5">Login to Pay Fees</Link>
+        <Link href="/login" className="btn-gold mt-5 w-full sm:w-auto">Login to Pay Fees</Link>
       </div>
     </div>
   );

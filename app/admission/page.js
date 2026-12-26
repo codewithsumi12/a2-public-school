@@ -44,7 +44,7 @@ export default function AdmissionPage() {
       <div className="card mx-auto max-w-xl text-center">
         <h1 className="text-2xl font-extrabold text-emerald-800">Application Submitted</h1>
         <p className="mt-3 text-slate-600">Your Application Number is:</p>
-        <p className="mt-2 text-3xl font-extrabold tracking-wide text-emerald-900">{done}</p>
+        <p className="mt-2 break-all text-2xl font-extrabold tracking-wide sm:text-3xl text-emerald-900">{done}</p>
         <p className="mt-3 text-sm text-slate-500">
           A confirmation email has been sent to the parent email address. Please keep this number safe.
           The school office will contact you for document verification.
@@ -56,12 +56,12 @@ export default function AdmissionPage() {
 
   return (
     <div className="card mx-auto max-w-2xl">
-      <div className="relative mb-5 h-40 overflow-hidden rounded-2xl sm:h-48">
+      <div className="relative mb-5 h-36 overflow-hidden rounded-2xl sm:h-48">
         <Image src="/images/playground-sports.webp" alt="Children playing sports in the school playground" fill loading="lazy" sizes="(max-width: 768px) 100vw, 700px" className="object-cover object-[center_60%]" />
         <div className="absolute inset-0" style={{ background: "linear-gradient(90deg, rgba(11,42,74,0.72), rgba(14,122,79,0.15))" }} />
-        <p className="absolute bottom-3 left-4 text-lg font-extrabold text-white">Admissions Open {SCHOOL.session}</p>
+        <p className="absolute bottom-3 left-4 right-4 text-base sm:text-lg font-extrabold text-white">Admissions Open {SCHOOL.session}</p>
       </div>
-      <h1 className="text-2xl font-extrabold text-emerald-900">Online Admission Form</h1>
+      <h1 className="text-xl font-extrabold text-emerald-900 sm:text-2xl">Online Admission Form</h1>
       <p className="mt-1 text-sm text-slate-500">Session {SCHOOL.session} - Nursery to Class 5. On submit you get a unique Application Number instantly.</p>
       <form onSubmit={submit} className="mt-5 grid gap-4 sm:grid-cols-2">
         <div><label className="label">Student Name *</label><input className="input" required value={form.studentName} onChange={(e) => set("studentName", e.target.value)} /></div>
@@ -77,7 +77,7 @@ export default function AdmissionPage() {
         <div><label className="label">Document (Birth Certificate / Aadhaar) - file name</label><input className="input" type="file" onChange={(e) => set("docName", e.target.files[0]?.name || "")} /></div>
         <div className="sm:col-span-2"><label className="label">Full Address *</label><textarea className="input" required rows={2} value={form.address} onChange={(e) => set("address", e.target.value)} /></div>
         {error && <p className="text-sm font-medium text-red-600 sm:col-span-2">{error}</p>}
-        <button className="btn-gold sm:col-span-2" type="submit">Submit Application</button>
+        <button className="btn-gold w-full sm:col-span-2" type="submit">Submit Application</button>
       </form>
     </div>
   );

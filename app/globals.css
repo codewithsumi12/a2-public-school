@@ -22,6 +22,14 @@ img {
   max-width: 100%;
 }
 
+* {
+  box-sizing: border-box;
+}
+
+p, h1, h2, h3, li, td, th {
+  overflow-wrap: break-word;
+}
+
 .btn-gold {
   background: linear-gradient(135deg, #e9b949, #d4a017);
   color: #231a00;
@@ -69,6 +77,32 @@ img {
   font-weight: 600;
   margin-bottom: 0.25rem;
   color: #40536a;
+}
+
+@media (max-width: 640px) {
+  .card {
+    padding: 1rem;
+    border-radius: 0.9rem;
+  }
+  .btn-gold, .btn-green {
+    padding: 0.7rem 1.1rem;
+    text-align: center;
+    line-height: 1.25;
+  }
+  table {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    max-width: 100%;
+  }
+  th, td {
+    white-space: nowrap;
+    padding-right: 0.85rem;
+  }
+  input[type="file"] {
+    max-width: 100%;
+    font-size: 14px;
+  }
 }
 
 @media print {

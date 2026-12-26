@@ -14,7 +14,7 @@ export default function NoticesPage() {
       <div className="mt-5 space-y-4">
         {notices.map((n) => (
           <article key={n.id} className="card">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
               <h2 className="font-bold">{n.title}</h2>
               <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">{n.date}</span>
             </div>

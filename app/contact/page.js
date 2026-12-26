@@ -11,11 +11,11 @@ export default function ContactPage() {
           <p><strong>School:</strong> {SCHOOL.name}</p>
           <p><strong>Address:</strong> {SCHOOL.address}, {SCHOOL.state}</p>
           <p><strong>Phone / WhatsApp:</strong> {SCHOOL.phone}</p>
-          <p><strong>Email:</strong> {SCHOOL.email}</p>
+          <p className="break-all"><strong>Email:</strong> {SCHOOL.email}</p>
           <p><strong>Principal:</strong> {SCHOOL.principalName}</p>
           <p><strong>Office Hours:</strong> Monday to Saturday, 8:00 AM to 3:00 PM</p>
         </div>
-        <a className="btn-gold mt-6" href={"https://wa.me/91" + SCHOOL.phone} target="_blank" rel="noreferrer">Chat on WhatsApp</a>
+        <a className="btn-gold mt-6 w-full sm:w-auto" href={"https://wa.me/91" + SCHOOL.phone} target="_blank" rel="noreferrer">Chat on WhatsApp</a>
       </div>
       <div className="card">
         <h2 className="text-lg font-bold">How to Reach</h2>

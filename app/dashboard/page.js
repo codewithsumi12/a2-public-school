@@ -80,7 +80,7 @@ export default function Dashboard() {
     <div>
       <div className="no-print flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold capitalize text-emerald-900">{session.role} Dashboard</h1>
+          <h1 className="text-xl font-extrabold capitalize sm:text-2xl text-emerald-900">{session.role} Dashboard</h1>
           <p className="text-sm text-slate-500">Welcome, {session.name} - {SCHOOL.name}</p>
         </div>
         <button className="rounded-full bg-slate-800 px-4 py-2 text-sm font-semibold text-white" onClick={async () => { await fetch("/api/login", { method: "DELETE" }); localStorage.removeItem("a2ps_session"); location.href = "/login"; }}>
@@ -88,9 +88,9 @@ export default function Dashboard() {
         </button>
       </div>
 
-      <div className="no-print mt-4 flex gap-2 overflow-x-auto pb-1">
+      <div className="no-print -mx-1 mt-4 flex gap-2 overflow-x-auto px-1 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {TABS.map((t) => (
-          <button key={t} onClick={() => setTab(t)} className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold capitalize ${tab === t ? "bg-emerald-700 text-white" : "bg-white shadow"}`}>
+          <button key={t} onClick={() => setTab(t)} className={`whitespace-nowrap rounded-full px-3.5 py-2.5 text-[13px] font-semibold capitalize sm:px-4 sm:text-sm ${tab === t ? "bg-emerald-700 text-white" : "bg-white shadow"}`}>
             {t}
           </button>
         ))}
@@ -167,7 +167,7 @@ function Overview({ students, teachers, admissions, payments, attendance }) {
   ];
   return (
     <div>
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
         {cards.map((c) => (
           <div key={c.t} className="card"><p className="text-sm text-slate-500">{c.t}</p><p className="mt-1 text-2xl font-extrabold text-emerald-900">{c.v}</p></div>
         ))}
@@ -323,8 +323,8 @@ function StudentsAdmin({ students, setStudents, setPayments, setAttendance, setM
         </form>
       )}
       <div className="mt-4 flex flex-wrap gap-3">
-        <input className="input max-w-xs" placeholder="Search name / father / phone / roll" value={q} onChange={(e) => setQ(e.target.value)} />
-        <select className="input max-w-[160px]" value={cls} onChange={(e) => setCls(e.target.value)}><option>All</option>{CLASSES.map((c) => <option key={c}>{c}</option>)}</select>
+        <input className="input w-full sm:max-w-xs" placeholder="Search name / father / phone / roll" value={q} onChange={(e) => setQ(e.target.value)} />
+        <select className="input w-full min-[420px]:w-auto min-[420px]:max-w-[160px]" value={cls} onChange={(e) => setCls(e.target.value)}><option>All</option>{CLASSES.map((c) => <option key={c}>{c}</option>)}</select>
       </div>
       <div className="mt-3 overflow-x-auto">
         <table className="w-full text-left text-sm">
@@ -574,7 +574,7 @@ function Attendance({ isParent, myChildren, students, attendance, setAttendance,
     <div className="card">
       <h3 className="font-bold">Mark Attendance (tap to toggle Present / Absent)</h3>
       <div className="mt-3 flex flex-wrap gap-3">
-        <select className="input max-w-[160px]" value={cls} onChange={(e) => setCls(e.target.value)}>{CLASSES.map((c) => <option key={c}>{c}</option>)}</select>
+        <select className="input w-full min-[420px]:w-auto min-[420px]:max-w-[160px]" value={cls} onChange={(e) => setCls(e.target.value)}>{CLASSES.map((c) => <option key={c}>{c}</option>)}</select>
         <input type="date" className="input max-w-[180px]" value={date} onChange={(e) => setDate(e.target.value)} />
         <button className="btn-gold" onClick={saveDay}>Save Attendance</button>
       </div>
@@ -748,7 +748,7 @@ function Results({ isParent, myChildren, students, marks, setMarks }) {
                 <p className="text-xl font-extrabold text-emerald-900">{SCHOOL.name}</p>
                 <p className="text-sm text-slate-500">{SCHOOL.address} - Report Card ({exam})</p>
               </div>
-              <div className="mt-4 grid grid-cols-2 gap-2 text-sm">
+              <div className="mt-4 grid grid-cols-1 gap-2 text-sm min-[420px]:grid-cols-2">
                 <p><strong>Name:</strong> {s.name}</p>
                 <p><strong>Class:</strong> {s.className}{s.section ? " - " + s.section : ""}</p>
                 <p><strong>Roll No:</strong> {s.rollNo}</p>
@@ -782,7 +782,7 @@ function Results({ isParent, myChildren, students, marks, setMarks }) {
       <div className="card">
         <h3 className="font-bold">Upload Marks (type here, or import an Excel-saved CSV: roll, hindi, english, maths, evs, computer)</h3>
         <div className="mt-3 flex flex-wrap gap-3">
-          <select className="input max-w-[160px]" value={cls} onChange={(e) => setCls(e.target.value)}>{CLASSES.map((c) => <option key={c}>{c}</option>)}</select>
+          <select className="input w-full min-[420px]:w-auto min-[420px]:max-w-[160px]" value={cls} onChange={(e) => setCls(e.target.value)}>{CLASSES.map((c) => <option key={c}>{c}</option>)}</select>
           <select className="input max-w-[200px]" value={exam} onChange={(e) => setExam(e.target.value)}>{EXAMS.map((x) => <option key={x.id}>{x.name}</option>)}</select>
           <label className="cursor-pointer rounded-full bg-slate-700 px-4 py-2 text-sm font-semibold text-white">Import CSV<input type="file" accept=".csv" className="hidden" onChange={importMarksCSV} /></label>
           <button className="btn-gold" onClick={saveMarks}>Save Marks</button>

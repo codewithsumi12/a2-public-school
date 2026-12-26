@@ -103,7 +103,7 @@ export default function LoginPage() {
       <h1 className="text-2xl font-extrabold text-emerald-900">Login</h1>
       <div className="mt-4 grid grid-cols-3 gap-2">
         {["parent", "teacher", "admin"].map((r) => (
-          <button key={r} onClick={() => setRole(r)} className={`rounded-full px-3 py-2 text-sm font-semibold capitalize ${role === r ? "bg-emerald-700 text-white" : "bg-slate-100"}`}>
+          <button key={r} onClick={() => setRole(r)} className={`rounded-full px-1 py-2.5 text-[13px] font-semibold capitalize sm:px-3 sm:text-sm ${role === r ? "bg-emerald-700 text-white" : "bg-slate-100"}`}>
             {r}
           </button>
         ))}
