@@ -15,7 +15,7 @@ export default function Footer() {
             <li><Link href="/admission">Online Admission</Link></li>
             <li><Link href="/fees">Fee Structure</Link></li>
             <li><Link href="/notices">Notice Board</Link></li>
-            <li><Link href="/results">Report Card</Link></li>
+            <li><Link href="/login">Parent Login</Link></li>
           </ul>
         </div>
         <div>

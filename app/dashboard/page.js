@@ -598,6 +598,7 @@ function Results({ isParent, myChildren, students, marks, setMarks }) {
   const [exam, setExam] = useState(EXAMS[1].name);
   const roster = students.filter((s) => s.className === cls);
   const [draft, setDraft] = useState({});
+  const [printId, setPrintId] = useState(null);
 
   function saveMarks() {
     const rows = [];
@@ -637,10 +638,48 @@ function Results({ isParent, myChildren, students, marks, setMarks }) {
 
   if (isParent) {
     return (
-      <div className="card">
-        <h3 className="font-bold">My Children - Results</h3>
-        <p className="mt-2 text-sm text-slate-600">Use the public <strong>Results page</strong> with class + roll number to download the full report card as PDF.</p>
-        {myChildren.map((s) => { const ms = marks.filter((m) => m.studentId === s.id); const t = ms.reduce((a, m) => a + Number(m.marks || 0), 0); return <p key={s.id} className="mt-2 text-sm">{s.name}: {ms.length ? `Total ${t} in ${[...new Set(ms.map((m) => m.exam))].join(", ")}` : "Marks not uploaded yet."}</p>; })}
+      <div className="space-y-5">
+        <div className="card no-print">
+          <h3 className="font-bold">My Children - Results</h3>
+          <p className="mt-2 text-sm text-slate-600">Select the examination to see and download the report card.</p>
+          <select className="input mt-3 max-w-[220px]" value={exam} onChange={(e) => setExam(e.target.value)}>{EXAMS.map((x) => <option key={x.id}>{x.name}</option>)}</select>
+        </div>
+        {myChildren.map((s) => {
+          const ms = marks.filter((m) => m.studentId === s.id && m.exam === exam);
+          const total = ms.reduce((a, m) => a + Number(m.marks || 0), 0);
+          const pct = ms.length ? ((total / (ms.length * 100)) * 100).toFixed(1) : 0;
+          return (
+            <div key={s.id} className={"card" + (printId === s.id ? " report-print" : "")}>
+              <div className="border-b pb-3 text-center">
+                <p className="text-xl font-extrabold text-emerald-900">{SCHOOL.name}</p>
+                <p className="text-sm text-slate-500">{SCHOOL.address} - Report Card ({exam})</p>
+              </div>
+              <div className="mt-4 grid grid-cols-2 gap-2 text-sm">
+                <p><strong>Name:</strong> {s.name}</p>
+                <p><strong>Class:</strong> {s.className}{s.section ? " - " + s.section : ""}</p>
+                <p><strong>Roll No:</strong> {s.rollNo}</p>
+                <p><strong>Father:</strong> {s.fatherName}</p>
+              </div>
+              {ms.length === 0 ? (
+                <p className="mt-4 text-sm text-slate-500">Marks for {exam} are not uploaded yet. Please check later.</p>
+              ) : (
+                <>
+                  <table className="mt-4 w-full text-left text-sm">
+                    <thead><tr className="border-b"><th className="py-2">Subject</th><th>Marks</th><th>Out of</th></tr></thead>
+                    <tbody>
+                      {SUBJECTS.map((sub) => {
+                        const m = ms.find((x) => x.subject === sub);
+                        return <tr key={sub} className="border-b border-slate-100"><td className="py-2">{sub}</td><td>{m ? m.marks : "-"}</td><td>100</td></tr>;
+                      })}
+                    </tbody>
+                  </table>
+                  <p className="mt-4 font-bold">Total: {total} / {ms.length * 100} - Percentage: {pct}% - Result: {pct >= 33 ? "Pass" : "Needs Improvement"}</p>
+                  <button className="btn-gold no-print mt-5" onClick={() => { setPrintId(s.id); setTimeout(() => window.print(), 100); }}>Download / Print Report Card (PDF)</button>
+                </>
+              )}
+            </div>
+          );
+        })}
       </div>
     );
   }

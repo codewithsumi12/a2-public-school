@@ -8,7 +8,6 @@ const NAV = [
   { href: "/admission", label: "Admission" },
   { href: "/fees", label: "Fees" },
   { href: "/notices", label: "Notice Board" },
-  { href: "/results", label: "Results" },
   { href: "/gallery", label: "Gallery" },
   { href: "/contact", label: "Contact" },
 ];
