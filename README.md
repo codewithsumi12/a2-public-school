@@ -51,7 +51,8 @@ receives automatic emails.
 Automatic email is sent through **Brevo** (free plan, 300 emails per day) from
 **A 2 PUBLIC SCHOOL <a2publicschoolpatna@gmail.com>**. Every email uses a
 professional HTML format made for its subject - admission received, admission
-confirmed, fee reminder, fee receipt, absent alert and result - with the school
+confirmed, fee reminder, fee receipt, absent alert, examination date sheet and
+result - with the school
 header, a student detail table, and the school footer (Raja Bazaar, Bailey
 Road, Patna-800014, phone 6206919573). A plain-text version is included with
 every email. If `BREVO_API_KEY` is not set, emails are honestly logged as
