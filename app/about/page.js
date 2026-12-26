@@ -12,10 +12,15 @@ export default function AboutPage() {
         with a focus on strong basics, good values and personal attention for every child.
       </p>
       <div className="relative mt-6 h-64 overflow-hidden rounded-2xl sm:h-80">
-        <Image src="/images/happy-students.webp" alt="Happy students with school bags at A 2 PUBLIC SCHOOL" fill loading="lazy" sizes="(max-width: 768px) 100vw, 1000px" className="object-cover object-right" />
+        <Image src="/images/classroom-teacher.webp" alt="Teacher teaching young students in a classroom at A 2 PUBLIC SCHOOL" fill loading="lazy" sizes="(max-width: 768px) 100vw, 1000px" className="object-cover" />
       </div>
       <h2 className="mt-6 text-lg font-bold">Learning at Our School</h2>
-      <p className="mt-2 text-slate-600">Children learn with books, pencils, colours and fun classroom activities. We build strong reading, writing and Mathematics basics from Nursery to Class 5, with personal attention for every child.</p>
+      <div className="mt-3 grid items-center gap-5 md:grid-cols-2">
+        <p className="text-slate-600">Children learn with books, pencils, colours and fun classroom activities. We build strong reading, writing and Mathematics basics from Nursery to Class 5, with personal attention for every child. Our library time helps children develop a love for story books and good reading habits.</p>
+        <div className="relative h-52 overflow-hidden rounded-2xl">
+          <Image src="/images/library-reading.webp" alt="Children reading story books in the school library" fill loading="lazy" sizes="(max-width: 768px) 100vw, 500px" className="object-cover" />
+        </div>
+      </div>
       <h2 className="mt-6 text-lg font-bold">Our Classes</h2>
       <div className="mt-3 flex flex-wrap gap-2">
         {CLASSES.map((c) => (

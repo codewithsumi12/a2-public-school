@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { CLASSES, SCHOOL } from "../../lib/data";
 
 
@@ -55,6 +56,11 @@ export default function AdmissionPage() {
 
   return (
     <div className="card mx-auto max-w-2xl">
+      <div className="relative mb-5 h-40 overflow-hidden rounded-2xl sm:h-48">
+        <Image src="/images/playground-sports.webp" alt="Children playing sports in the school playground" fill loading="lazy" sizes="(max-width: 768px) 100vw, 700px" className="object-cover" />
+        <div className="absolute inset-0" style={{ background: "linear-gradient(90deg, rgba(11,42,74,0.72), rgba(14,122,79,0.15))" }} />
+        <p className="absolute bottom-3 left-4 text-lg font-extrabold text-white">Admissions Open {SCHOOL.session}</p>
+      </div>
       <h1 className="text-2xl font-extrabold text-emerald-900">Online Admission Form</h1>
       <p className="mt-1 text-sm text-slate-500">Session {SCHOOL.session} - Nursery to Class 5. On submit you get a unique Application Number instantly.</p>
       <form onSubmit={submit} className="mt-5 grid gap-4 sm:grid-cols-2">
