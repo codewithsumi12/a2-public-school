@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { CLASSES, SUBJECTS, TIMETABLE, EXAMS, SCHOOL, feeForClass, annualTotal, lateFeeFor } from "../../lib/data";
 import { useStore, logMessage, sendEmailEvent, fetchCollection } from "../../lib/store";
+import { downloadFeeReceiptPdf } from "../../lib/receiptPdf";
 
 function parseCSV(text) {
   const lines = text.trim().split(/\r?\n/);
@@ -520,7 +521,7 @@ function Fees({ isAdmin, isParent, myChildren, students, payments, setPayments, 
     setPayments([{ id: Date.now(), studentId: s.id, term: form.term, amount: Number(form.amount), utr: form.utr, status: "Pending", date: new Date().toISOString().slice(0, 10) }, ...payments]);
     logMessage(s.fatherName, s.parentPhone, "Fee Payment Received", `Fee payment of Rs ${form.amount} (${form.term}) for ${s.name} received with UTR ${form.utr}. The school will verify it and send the receipt.`);
     refreshMessages();
-    alert("Payment recorded. It will show as Verified after the school checks the UTR, then the receipt can be printed.");
+    alert("Payment recorded. It will show as Verified after the school checks the UTR, then the receipt PDF can be downloaded.");
     setForm({ studentId: "", term: "Term 1", amount: "", utr: "" });
   }
   function verify(p, status) {
@@ -534,12 +535,9 @@ function Fees({ isAdmin, isParent, myChildren, students, payments, setPayments, 
       refreshMessages();
     }
   }
-  function printReceipt(p) {
+  function downloadReceipt(p) {
     const s = students.find((x) => x.id === p.studentId);
-    const w = window.open("", "_blank");
-    w.document.write(`<html><head><title>Fee Receipt</title></head><body style="font-family:Arial;padding:30px"><h2>${SCHOOL.name}</h2><p>${SCHOOL.address} | ${SCHOOL.phone}</p><hr/><h3>Fee Receipt ${p.receiptNo || ""}</h3><p>Student: ${s?.name} (${s?.className}, Roll ${s?.rollNo})</p><p>Term: ${p.term}</p><p>Amount: Rs ${p.amount}</p><p>UTR: ${p.utr}</p><p>Date: ${p.date}</p><p>Status: ${p.status}</p></body></html>`);
-    w.document.close();
-    w.print();
+    downloadFeeReceiptPdf(p, s, SCHOOL);
   }
 
   return (
@@ -570,7 +568,7 @@ function Fees({ isAdmin, isParent, myChildren, students, payments, setPayments, 
               <span>{s?.name} ({s?.className}) - {p.term} - ₹{p.amount} - UTR {p.utr} - <strong>{p.status}</strong>{p.receiptNo ? " - " + p.receiptNo : ""}</span>
               <span className="flex gap-3">
                 {isAdmin && p.status === "Pending" && (<><button className="font-semibold text-emerald-700" onClick={() => verify(p, "Verified")}>Verify</button><button className="font-semibold text-red-500" onClick={() => verify(p, "Rejected")}>Reject</button></>)}
-                {p.status === "Verified" && <button className="font-semibold text-emerald-700" onClick={() => printReceipt(p)}>Receipt (PDF)</button>}
+                {p.status === "Verified" && <button className="font-semibold text-emerald-700" onClick={() => downloadReceipt(p)}>Download Receipt (PDF)</button>}
               </span>
             </div>
           );
